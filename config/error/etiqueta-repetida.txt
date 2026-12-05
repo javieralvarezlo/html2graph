@@ -1,0 +1,1 @@
+gen: config/error/etiqueta-repetida.json:5:34: etiqueta "td" repetida: ya está en la categoría "tablas" (4:31) y no puede estar también en "bloque_texto"

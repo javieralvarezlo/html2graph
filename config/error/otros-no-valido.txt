@@ -1,0 +1,1 @@
+gen: config/error/otros-no-valido.json:4:12: acción "include" no válida en el campo "otros"; las acciones válidas son: incluir, ignorar, aplanar

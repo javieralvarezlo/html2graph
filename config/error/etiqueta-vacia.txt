@@ -1,0 +1,1 @@
+gen: config/error/etiqueta-vacia.json:4:25: etiqueta "" no válida en la categoría "tablas": la etiqueta está vacía

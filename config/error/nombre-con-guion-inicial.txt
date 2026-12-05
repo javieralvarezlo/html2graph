@@ -1,0 +1,1 @@
+gen: config/error/nombre-con-guion-inicial.json:2:13: nombre "-tablas" no válido: no puede empezar ni terminar por '-'

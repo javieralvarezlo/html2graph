@@ -1,0 +1,1 @@
+gen: config/error/atributos-no-cadena.json:4:16: el campo "atributos" debe ser una cadena y es null

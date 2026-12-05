@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/javieralvarezlo/html2graph/internal/cli"
 )
 
 // update regenera las salidas de ejemplos/ok en lugar de compararlas. Es lo
@@ -44,7 +46,7 @@ func TestEjemplosOK(t *testing.T) {
 			}
 
 			var stdout, stderr bytes.Buffer
-			if code := run([]string{"-all", dir, "ejemplos/ok/" + e.Name()}, &stdout, &stderr); code != exitOK {
+			if code := cli.Run("munger", Rules{}, []string{"-all", dir, "ejemplos/ok/" + e.Name()}, &stdout, &stderr); code != cli.ExitOK {
 				t.Fatalf("código de salida %d: %s", code, stderr.String())
 			}
 			if stdout.Len() > 0 || stderr.Len() > 0 {
@@ -147,13 +149,13 @@ func TestEjemplosError(t *testing.T) {
 			if err != nil {
 				t.Fatalf("%v: falta el mensaje esperado", err)
 			}
-			wantCode := exitInput
-			if strings.HasSuffix(string(want), helpHint+"\n") {
-				wantCode = exitUsage
+			wantCode := cli.ExitInput
+			if strings.HasSuffix(string(want), "Ejecute «munger -h» para ver la ayuda.\n") {
+				wantCode = cli.ExitUsage
 			}
 
 			var stdout, stderr bytes.Buffer
-			code := run(args, &stdout, &stderr)
+			code := cli.Run("munger", Rules{}, args, &stdout, &stderr)
 			if stderr.String() != string(want) {
 				t.Errorf("munger %s\nmensaje obtenido:\n%s\nmensaje esperado (%s):\n%s",
 					strings.Join(args, " "), stderr.String(), txt, want)

@@ -1,0 +1,1 @@
+gen: config/error/otros-no-cadena.json:4:12: el campo "otros" debe ser una cadena y es un booleano

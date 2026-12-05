@@ -1,0 +1,1 @@
+gen: config/error/acciones-no-objeto.json:4:15: el campo "acciones" debe ser un objeto y es un array

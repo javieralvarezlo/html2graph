@@ -1,0 +1,19 @@
+{
+  "nombre": "tablas",
+  "descripcion": "Solo la estructura de las tablas; el resto se aplana",
+  "categorias": {
+    "raiz": ["html"],
+    "metadatos": ["link", "meta", "style", "title", "base"],
+    "contenido_raiz": ["head", "body"],
+    "tablas": ["caption", "col", "colgroup", "table", "tbody", "td", "tfoot", "th", "thead", "tr"]
+  },
+  "acciones": {
+    "raiz": "incluir",
+    "contenido_raiz": "incluir",
+    "tablas": "incluir",
+    "metadatos": "ignorar"
+  },
+  "otros": "aplanar",
+  "textos": true,
+  "atributos": "en_nodo"
+}

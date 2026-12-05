@@ -1,0 +1,39 @@
+{
+  "nombre": "todos",
+  "descripcion": "Todas las categorías de elementos del enunciado, todo incluido: el árbol completo, como rules.Default",
+  "categorias": {
+    "raiz": ["html"],
+    "metadatos": ["link", "meta", "style", "title", "base"],
+    "contenido_raiz": ["head", "body"],
+    "seccion": ["address", "article", "aside", "footer", "header", "h1", "h2", "h3", "h4", "h5", "h6", "main", "nav", "section", "hgroup", "search"],
+    "bloque_texto": ["blockquote", "dd", "div", "dl", "dt", "figcaption", "figure", "hr", "li", "ol", "p", "pre", "ul", "menu"],
+    "texto_en_linea": ["a", "abbr", "b", "bdi", "bdo", "cite", "code", "data", "dfn", "em", "i", "kbd", "mark", "q", "rb", "rp", "rt", "rtc", "ruby", "s", "samp", "small", "span", "sup", "time", "u", "var", "wbr", "br", "strong", "sub"],
+    "multimedia": ["area", "img", "map", "track", "video", "audio"],
+    "incrustado": ["embed", "object", "param", "iframe", "picture", "source", "svg", "math"],
+    "scripts": ["canvas", "noscript", "script"],
+    "edicion": ["del", "ins"],
+    "tablas": ["caption", "col", "colgroup", "table", "tbody", "td", "tfoot", "th", "thead", "tr"],
+    "formularios": ["button", "datalist", "fieldset", "form", "input", "label", "legend", "meter", "optgroup", "option", "output", "progress", "select", "textarea"],
+    "interactivos": ["details", "dialog", "summary"],
+    "otros_elementos": ["slot", "template", "abstract", "acronym", "arg", "applet"]
+  },
+  "acciones": {
+    "raiz": "incluir",
+    "metadatos": "incluir",
+    "contenido_raiz": "incluir",
+    "seccion": "incluir",
+    "bloque_texto": "incluir",
+    "texto_en_linea": "incluir",
+    "multimedia": "incluir",
+    "incrustado": "incluir",
+    "scripts": "incluir",
+    "edicion": "incluir",
+    "tablas": "incluir",
+    "formularios": "incluir",
+    "interactivos": "incluir",
+    "otros_elementos": "incluir"
+  },
+  "otros": "incluir",
+  "textos": true,
+  "atributos": "en_nodo"
+}

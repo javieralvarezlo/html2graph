@@ -1,0 +1,1 @@
+gen: config/error/etiqueta-no-cadena.json:4:31: las etiquetas de la categoría "tablas" deben ser cadenas y esta es un número

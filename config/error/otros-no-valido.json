@@ -1,0 +1,5 @@
+{
+  "nombre": "tablas",
+  "categorias": {"tablas": ["table"]},
+  "otros": "include"
+}

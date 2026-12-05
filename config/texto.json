@@ -1,0 +1,29 @@
+{
+  "nombre": "texto",
+  "descripcion": "Estructura de texto, sin atributos: secciones y bloques; el texto en línea se aplana y se descartan metadatos, scripts y contenido multimedia o incrustado",
+  "categorias": {
+    "raiz": ["html"],
+    "metadatos": ["link", "meta", "style", "title", "base"],
+    "contenido_raiz": ["head", "body"],
+    "seccion": ["address", "article", "aside", "footer", "header", "h1", "h2", "h3", "h4", "h5", "h6", "main", "nav", "section", "hgroup", "search"],
+    "bloque_texto": ["blockquote", "dd", "div", "dl", "dt", "figcaption", "figure", "hr", "li", "ol", "p", "pre", "ul", "menu"],
+    "texto_en_linea": ["a", "abbr", "b", "bdi", "bdo", "cite", "code", "data", "dfn", "em", "i", "kbd", "mark", "q", "rb", "rp", "rt", "rtc", "ruby", "s", "samp", "small", "span", "sup", "time", "u", "var", "wbr", "br", "strong", "sub"],
+    "multimedia": ["area", "img", "map", "track", "video", "audio"],
+    "incrustado": ["embed", "object", "param", "iframe", "picture", "source", "svg", "math"],
+    "scripts": ["canvas", "noscript", "script"]
+  },
+  "acciones": {
+    "raiz": "incluir",
+    "contenido_raiz": "incluir",
+    "seccion": "incluir",
+    "bloque_texto": "incluir",
+    "texto_en_linea": "aplanar",
+    "metadatos": "ignorar",
+    "scripts": "ignorar",
+    "multimedia": "ignorar",
+    "incrustado": "ignorar"
+  },
+  "otros": "aplanar",
+  "textos": true,
+  "atributos": "ninguno"
+}

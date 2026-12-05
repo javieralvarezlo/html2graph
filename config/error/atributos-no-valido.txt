@@ -1,0 +1,1 @@
+gen: config/error/atributos-no-valido.json:4:16: modo de atributos "hijos" no válido; los modos válidos son: en_nodo, como_hijos, ninguno

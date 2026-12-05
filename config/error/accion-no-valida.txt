@@ -1,0 +1,1 @@
+gen: config/error/accion-no-valida.json:4:26: acción "borrar" no válida para la categoría "tablas"; las acciones válidas son: incluir, ignorar, aplanar

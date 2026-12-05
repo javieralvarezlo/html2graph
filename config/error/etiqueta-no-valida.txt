@@ -1,0 +1,1 @@
+gen: config/error/etiqueta-no-valida.json:4:25: etiqueta "t r" no válida en la categoría "tablas": el carácter ' ' (espacio) no se admite; un nombre de etiqueta solo contiene letras, cifras, '-', '_', ':' y '.'

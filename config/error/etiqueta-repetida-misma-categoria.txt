@@ -1,0 +1,1 @@
+gen: config/error/etiqueta-repetida-misma-categoria.json:4:43: etiqueta "td" repetida en la categoría "tablas" (ya aparece en 4:31)

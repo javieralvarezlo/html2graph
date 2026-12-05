@@ -1,0 +1,5 @@
+{
+  "nombre": "tablas",
+  "categorias": {"tablas": ["table"]},
+  "atributos": "hijos"
+}

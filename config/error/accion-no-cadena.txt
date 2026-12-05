@@ -1,0 +1,1 @@
+gen: config/error/accion-no-cadena.json:4:26: la acción de la categoría "tablas" debe ser una cadena y es un booleano

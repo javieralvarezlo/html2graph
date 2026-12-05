@@ -9,6 +9,8 @@ Comprobaciones que leen las salidas de html2graph con programas independientes d
 | `requirements.txt` | Bibliotecas de Python que necesita `validar.py`. | `python -m pip install -r tools/requirements.txt` |
 | `xsd/` | Esquemas XSD de GraphML 1.0 y GEXF 1.3 que usa `validar.py`. | — |
 
+Las comprobaciones cubren el transformador principal, `munger`. Los transformadores generados (`munger-tablas`, `munger-texto`…) comparten con él la línea de órdenes, las plantillas y el escapado y solo cambian las reglas que deciden qué nodos se escriben, así que sus ficheros tienen la misma forma; su comportamiento lo comprueba `make test` con la prueba de extremo a extremo del generador (`TestExtremoAExtremo`, en `cmd/gen`).
+
 ## Requisitos
 
 - Python 3 con las bibliotecas de `requirements.txt` (networkx, regex y lxml).
@@ -41,7 +43,7 @@ Si falta `dot`, o faltan a la vez `xmllint` y `lxml`, `validar.py` lo avisa al e
 
 ## Qué son los avisos
 
-Un aviso no es un fallo: la salida es correcta según la especificación del formato, pero un programa concreto la leería de otra manera. Son las «salidas peculiares» que se documentan en la memoria (apartado 2.3.4) y salen siempre, también con todo instalado. `make validar` los lista uno a uno; `make matriz` solo los cuenta. Hay cuatro clases:
+Un aviso no es un fallo: la salida es correcta según la especificación del formato, pero un programa concreto la leería de otra manera. Son las «salidas peculiares» del transformador y salen siempre, también con todo instalado. `make validar` los lista uno a uno; `make matriz` solo los cuenta. Hay cuatro clases:
 
 - **GML y networkx.** networkx exige por defecto etiquetas únicas, y en HTML se repiten (`p`, `li`); por eso se valida con `label='id'`, y que falle con el valor por defecto queda como aviso. Además lee la etiqueta `[]` de un array JSON (escrita como `label "[]"`) como una lista vacía y no como una cadena.
 - **GDF y Gephi.** El importador GDF de Gephi no deshace los escapes (`\n`, `\'`, `\\`, `\>`) y trata `null` como valor vacío; la etiqueta que vería Gephi difiere de la escrita.

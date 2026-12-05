@@ -1,0 +1,1 @@
+gen: config/error/accion-categoria-inexistente.json:6:5: la categoría "metadato" de "acciones" no está definida en "categorias": ¿quería decir "metadatos"?

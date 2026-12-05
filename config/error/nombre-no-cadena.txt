@@ -1,0 +1,1 @@
+gen: config/error/nombre-no-cadena.json:2:13: el campo "nombre" debe ser una cadena y es un número

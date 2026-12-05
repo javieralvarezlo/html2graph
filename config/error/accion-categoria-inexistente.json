@@ -1,0 +1,8 @@
+{
+  "nombre": "tablas",
+  "categorias": {"tablas": ["table"], "metadatos": ["title"]},
+  "acciones": {
+    "tablas": "incluir",
+    "metadato": "ignorar"
+  }
+}

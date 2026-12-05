@@ -1,0 +1,1 @@
+gen: config/error/etiqueta-empieza-sin-letra.json:4:23: etiqueta "2h" no válida en la categoría "seccion": debe empezar por una letra y empieza por '2'

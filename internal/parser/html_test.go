@@ -42,7 +42,7 @@ func checkPreorder(root *model.Node) string {
 }
 
 // TestEnunciado comprueba que el HTML del enunciado produce el árbol de la
-// sección 6 de CLAUDE.md, con el atributo href dentro del nodo a.
+// figura del enunciado, con el atributo href dentro del nodo a.
 func TestEnunciado(t *testing.T) {
 	src, err := os.ReadFile("../../ejemplos/ok/enunciado.html")
 	if err != nil {

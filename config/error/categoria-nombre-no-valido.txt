@@ -1,0 +1,1 @@
+gen: config/error/categoria-nombre-no-valido.json:4:5: nombre de categoría "Tablas" no válido: debe empezar por una minúscula (a-z) y seguir con minúsculas, cifras o '_'

@@ -1,0 +1,1 @@
+gen: config/error/nombre-no-valido.json:2:13: nombre "Tablas" no válido: el carácter 'T' no se admite; se usa como nombre de directorio y de binario y solo puede contener minúsculas (a-z), cifras y '-'

@@ -1,0 +1,1 @@
+gen: config/error/nombre-reservado.json:2:13: nombre "con" no válido: es un nombre reservado en Windows y no podría crearse el directorio transformadores/con

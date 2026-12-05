@@ -1,0 +1,1 @@
+gen: config/error/json-mal-formado.json:4:36: coma sobrante: tras ',' se esperaba otra clave y se encontró '}'

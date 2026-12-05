@@ -1,0 +1,1 @@
+gen: config/error/textos-no-booleano.json:4:13: el campo "textos" debe ser true o false y es una cadena

@@ -1,0 +1,1 @@
+gen: config/error/raiz-no-objeto.json:1:1: la configuración debe ser un objeto JSON ({ … }) y es un array

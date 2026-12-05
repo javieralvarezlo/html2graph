@@ -1,0 +1,1 @@
+gen: config/error/falta-categorias.json:1:1: falta el campo obligatorio "categorias"

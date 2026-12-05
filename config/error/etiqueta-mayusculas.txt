@@ -1,0 +1,1 @@
+gen: config/error/etiqueta-mayusculas.json:4:25: etiqueta "TR" no válida en la categoría "tablas": el tokenizer HTML pasa los nombres de etiqueta a minúsculas y nunca coincidiría; escriba "tr"

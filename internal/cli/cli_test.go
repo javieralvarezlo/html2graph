@@ -1,4 +1,4 @@
-package main
+package cli
 
 import (
 	"bytes"
@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/javieralvarezlo/html2graph/internal/rules"
 )
 
 const (
@@ -165,9 +167,9 @@ func TestRun(t *testing.T) {
 				"Ejecute «munger -h» para ver la ayuda.\n",
 		},
 		{
-			name: "-o con otra ruta al mismo fichero", args: []string{"-o", "../munger/../../ejemplos/ok/./enunciado.html", enunciado},
+			name: "-o con otra ruta al mismo fichero", args: []string{"-o", "../cli/../../ejemplos/ok/./enunciado.html", enunciado},
 			code:   2,
-			stderr: "munger: la salida «../munger/../../ejemplos/ok/./enunciado.html» sobrescribiría el fichero de entrada",
+			stderr: "munger: la salida «../cli/../../ejemplos/ok/./enunciado.html» sobrescribiría el fichero de entrada",
 		},
 		{
 			name: "-all sobrescribiría la entrada JSON", args: []string{"-all", "../../ejemplos/ok", anidado},
@@ -211,7 +213,7 @@ func TestRun(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			var stdout, stderr bytes.Buffer
-			code := run(tt.args, &stdout, &stderr)
+			code := Run("munger", rules.Default{}, tt.args, &stdout, &stderr)
 			if code != tt.code {
 				t.Errorf("código de salida %d, se esperaba %d (stderr: %q)", code, tt.code, stderr.String())
 			}
@@ -231,13 +233,13 @@ func TestRunFicheroSalida(t *testing.T) {
 	dir := t.TempDir()
 
 	var stdout, stderr bytes.Buffer
-	if code := run([]string{enunciado}, &stdout, &stderr); code != 0 {
+	if code := Run("munger", rules.Default{}, []string{enunciado}, &stdout, &stderr); code != 0 {
 		t.Fatalf("código de salida %d: %s", code, stderr.String())
 	}
 
 	ok := filepath.Join(dir, "enunciado.dot")
 	var vacio bytes.Buffer
-	if code := run([]string{"-o", ok, enunciado}, &vacio, &stderr); code != 0 {
+	if code := Run("munger", rules.Default{}, []string{"-o", ok, enunciado}, &vacio, &stderr); code != 0 {
 		t.Fatalf("código de salida %d con -o: %s", code, stderr.String())
 	}
 	if vacio.Len() != 0 {
@@ -256,7 +258,7 @@ func TestRunFicheroSalida(t *testing.T) {
 		t.Fatal(err)
 	}
 	salida := filepath.Join(dir, "mal.dot")
-	if code := run([]string{"-o", salida, mal}, &vacio, &stderr); code != 1 {
+	if code := Run("munger", rules.Default{}, []string{"-o", salida, mal}, &vacio, &stderr); code != 1 {
 		t.Errorf("código de salida %d con entrada errónea, se esperaba 1", code)
 	}
 	if _, err := os.Stat(salida); !os.IsNotExist(err) {
@@ -265,7 +267,7 @@ func TestRunFicheroSalida(t *testing.T) {
 
 	// Un directorio inexistente en -o es un error al escribir: código 1.
 	stderr.Reset()
-	if code := run([]string{"-o", filepath.Join(dir, "no", "existe.dot"), enunciado}, &vacio, &stderr); code != 1 {
+	if code := Run("munger", rules.Default{}, []string{"-o", filepath.Join(dir, "no", "existe.dot"), enunciado}, &vacio, &stderr); code != 1 {
 		t.Errorf("código de salida %d al no poder escribir, se esperaba 1", code)
 	}
 	if want := "munger: no se puede escribir «" + filepath.Join(dir, "no", "existe.dot") + "»: "; !strings.HasPrefix(stderr.String(), want) {
@@ -332,7 +334,7 @@ func TestRunAll(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			var stdout, stderr bytes.Buffer
-			code := run([]string{"-all", tt.outDir, tt.input}, &stdout, &stderr)
+			code := Run("munger", rules.Default{}, []string{"-all", tt.outDir, tt.input}, &stdout, &stderr)
 			if code != tt.code {
 				t.Errorf("código de salida %d, se esperaba %d (stderr: %q)", code, tt.code, stderr.String())
 			}
@@ -357,7 +359,7 @@ func TestRunAll(t *testing.T) {
 					format = "graphson"
 				}
 				var want bytes.Buffer
-				if code := run([]string{"-out", format, tt.input}, &want, &stderr); code != 0 {
+				if code := Run("munger", rules.Default{}, []string{"-out", format, tt.input}, &want, &stderr); code != 0 {
 					t.Fatalf("-out %s: código %d", format, code)
 				}
 				if !bytes.Equal(got, want.Bytes()) {
@@ -435,5 +437,63 @@ func TestCause(t *testing.T) {
 				t.Errorf("cause(%v) = %v, se esperaba %v", tt.err, got, tt.want)
 			}
 		})
+	}
+}
+
+// TestRunNombre comprueba que el nombre del transformador encabeza los
+// mensajes de error y aparece en la ayuda y en la línea que remite a ella.
+func TestRunNombre(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	if code := Run("munger-tablas", rules.Default{}, nil, &stdout, &stderr); code != ExitUsage {
+		t.Errorf("código de salida %d, se esperaba %d", code, ExitUsage)
+	}
+	want := "munger-tablas: falta el fichero de entrada\nEjecute «munger-tablas -h» para ver la ayuda.\n"
+	if stderr.String() != want {
+		t.Errorf("stderr:\nobtenido: %q\nesperado: %q", stderr.String(), want)
+	}
+
+	stdout.Reset()
+	if code := Run("munger-tablas", rules.Default{}, []string{"-h"}, &stdout, &stderr); code != ExitOK {
+		t.Errorf("código de salida %d con -h, se esperaba %d", code, ExitOK)
+	}
+	ayuda := stdout.String()
+	if !strings.HasPrefix(ayuda, "Uso: munger-tablas [-in tipo]") || !strings.Contains(ayuda, "\n  munger-tablas -all salidas ") {
+		t.Errorf("la ayuda no usa el nombre del transformador:\n%s", ayuda)
+	}
+	if strings.Contains(strings.ReplaceAll(ayuda, "munger-tablas", ""), "munger") {
+		t.Errorf("la ayuda nombra a munger:\n%s", ayuda)
+	}
+}
+
+// testRules son reglas de prueba: aplican la acción de actions a cada
+// etiqueta que aparece en el mapa e incluyen las demás; quitan los textos.
+type testRules map[string]rules.Action
+
+func (r testRules) ElementAction(tag string) rules.Action { return r[tag] }
+func (testRules) AttrMode() rules.AttrMode                { return rules.AttrsInNode }
+func (testRules) IncludeText() bool                       { return false }
+
+// TestRunReglas comprueba que Run transforma el árbol con las reglas que
+// recibe y que un aplanado de la raíz con varios hijos es un error de la
+// entrada (código 1).
+func TestRunReglas(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	if code := Run("munger", testRules{"head": rules.Ignore}, []string{"-out", "csv", enunciado}, &stdout, &stderr); code != ExitOK {
+		t.Fatalf("código de salida %d (stderr: %q)", code, stderr.String())
+	}
+	csv := stdout.String()
+	if strings.Contains(csv, "head") || strings.Contains(csv, "title") || strings.Contains(csv, "Este texto") {
+		t.Errorf("las reglas no se han aplicado:\n%s", csv)
+	}
+	if !strings.Contains(csv, `"body (1)"`) {
+		t.Errorf("falta body, renumerado tras ignorar head:\n%s", csv)
+	}
+
+	stdout.Reset()
+	stderr.Reset()
+	code := Run("munger", testRules{"html": rules.Flatten}, []string{enunciado}, &stdout, &stderr)
+	want := "munger: " + enunciado + ": el árbol transformado tendría varias raíces: Flatten sobre la raíz <html> deja 2 nodos sin padre\n"
+	if code != ExitInput || stderr.String() != want || stdout.Len() != 0 {
+		t.Errorf("código %d, stdout %q, stderr %q; se esperaba %d y %q", code, stdout.String(), stderr.String(), ExitInput, want)
 	}
 }

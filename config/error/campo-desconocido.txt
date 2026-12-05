@@ -1,0 +1,1 @@
+gen: config/error/campo-desconocido.json:4:3: campo "atirbutos" desconocido: ¿quería decir "atributos"?

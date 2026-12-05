@@ -1,0 +1,1 @@
+gen: config/error/nombre-vacio.json:2:13: el campo "nombre" no puede estar vacío: da nombre al directorio transformadores/<nombre> y al binario munger-<nombre>

@@ -1,0 +1,7 @@
+{
+  "nombre": "tablas",
+  "categorias": {
+    "tablas": ["table", "tr", "td"],
+    "bloque_texto": ["div", "p", "td"]
+  }
+}

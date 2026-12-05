@@ -22,8 +22,8 @@ import (
 	"github.com/javieralvarezlo/html2graph/internal/token"
 )
 
-// state es un estado de la máquina. Junto a cada constante, su nombre en la
-// memoria.
+// state es un estado de la máquina. Junto a cada constante, su nombre en
+// español.
 type state int
 
 const (

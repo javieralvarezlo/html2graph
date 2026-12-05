@@ -1,0 +1,1 @@
+gen: config/error/categoria-no-array.json:4:15: la categoría "tablas" debe ser un array de etiquetas y es una cadena

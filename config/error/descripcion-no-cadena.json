@@ -1,0 +1,5 @@
+{
+  "nombre": "tablas",
+  "descripcion": ["Solo", "tablas"],
+  "categorias": {"tablas": ["table"]}
+}

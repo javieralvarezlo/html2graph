@@ -6,8 +6,17 @@
 #   make fmtcheck  falla si algún fichero no está formateado con gofmt
 #   make vet       solo go vet
 #   make fmt       formatea con gofmt los ficheros que lo necesiten
-#   make ejemplos  regenera las salidas de ejemplos/ok y comprueba los
-#                  mensajes de ejemplos/error
+#   make ejemplos  regenera las salidas de ejemplos/ok y de
+#                  ejemplos/transformadores y comprueba los mensajes de
+#                  ejemplos/error
+#   make generate  regenera el código generado: cmd/munger/rules_gen.go
+#                  (desde config/todos.json) y transformadores/<nombre>/
+#                  (desde cada config/<nombre>.json), sin compilar
+#   make transformador CONFIG=config/tablas.json
+#                  genera un transformador y lo compila en bin/munger-<nombre>
+#   make transformadores
+#                  genera y compila todos los de config/ salvo todos.json
+#                  (el principal, que compila make build)
 #   make validar   valida las salidas esperadas con herramientas externas
 #                  (Python con networkx, Graphviz, lxml o xmllint; véase tools/README.md)
 #   make matriz    prueba todas las combinaciones de la CLI (necesita bash)
@@ -29,6 +38,7 @@ PYTHON ?= python3
 endif
 
 .PHONY: all build test vet fmt fmtcheck ejemplos validar matriz dist
+.PHONY: generate generar-principal transformador transformadores
 
 all: test build
 
@@ -60,8 +70,45 @@ fmtcheck:
 # siete formatos de cada entrada de ejemplos/ok en ejemplos/ok/salidas/<nombre>/
 # y comprueba que cada entrada de ejemplos/error produce el mensaje de su .txt.
 # make test hace las mismas comprobaciones sin regenerar nada.
+# Además, la prueba de extremo a extremo del generador (cmd/gen) escribe la
+# salida DOT de cada transformador generado sobre ejemplos/ok/rico.html en
+# ejemplos/transformadores/<nombre>/rico.dot.
 ejemplos:
 	$(GO) test ./cmd/munger -run TestEjemplos -update
+	$(GO) test ./cmd/gen -run TestExtremoAExtremo -update
+
+# Configuraciones de los transformadores generados: todas las de config/
+# salvo todos.json, que es la del transformador principal (cmd/munger, cuyo
+# main.go está escrito a mano y del que solo se generan las reglas). Cada
+# config/<nombre>.json produce transformadores/<nombre>/ y bin/munger-<nombre>.
+CONFIGS = $(filter-out config/todos.json,$(wildcard config/*.json))
+nombre_config = $(basename $(notdir $(1)))
+NOMBRES = $(foreach c,$(CONFIGS),$(call nombre_config,$(c)))
+
+# Dos reglas por configuración, como en dist: generar-<nombre> solo genera el
+# código y compilar-<nombre> lo genera y lo compila (gen -build).
+define regla_transformador
+generar-$(call nombre_config,$(1)):
+	$$(GO) run ./cmd/gen -config $(1)
+compilar-$(call nombre_config,$(1)):
+	$$(GO) run ./cmd/gen -config $(1) -build
+endef
+$(foreach c,$(CONFIGS),$(eval $(call regla_transformador,$(c))))
+
+.PHONY: $(addprefix generar-,$(NOMBRES)) $(addprefix compilar-,$(NOMBRES))
+
+# El principal se regenera con su directiva go:generate (cmd/munger/main.go),
+# para que make generate y go generate hagan exactamente lo mismo.
+generate: generar-principal $(addprefix generar-,$(NOMBRES))
+
+generar-principal:
+	$(GO) generate ./cmd/munger
+
+transformadores: $(addprefix compilar-,$(NOMBRES))
+
+transformador:
+	$(if $(CONFIG),,$(error Indique la configuración: make transformador CONFIG=config/tablas.json))
+	$(GO) run ./cmd/gen -config $(CONFIG) -build
 
 # validar y matriz usan herramientas externas que no son necesarias para
 # compilar ni usar munger; son comprobaciones adicionales (tools/README.md).

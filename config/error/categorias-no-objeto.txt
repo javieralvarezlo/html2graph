@@ -1,0 +1,1 @@
+gen: config/error/categorias-no-objeto.json:3:17: el campo "categorias" debe ser un objeto y es un array
