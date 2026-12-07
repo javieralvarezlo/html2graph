@@ -1,0 +1,22 @@
+digraph html2graph {
+	node [shape=box];
+	n0 [label="html"];
+	n1 [label="head"];
+	n2 [label="body"];
+	n3 [label="Ejemplo2"];
+	n4 [label="Este texto tiene un"];
+	n5 [label="enlace"];
+	n6 [label="y un texto con"];
+	n7 [label="énfasis"];
+	n8 [label="Este texto NO tiene otro enlace y un texto con"];
+	n9 [label="negrita"];
+	n0 -> n1;
+	n0 -> n2;
+	n2 -> n3;
+	n2 -> n4;
+	n2 -> n5;
+	n2 -> n6;
+	n2 -> n7;
+	n2 -> n8;
+	n2 -> n9;
+}

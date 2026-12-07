@@ -2,6 +2,8 @@ package token
 
 import "testing"
 
+// TestDescribe comprueba cómo se nombra cada clase de carácter en los
+// mensajes de error.
 func TestDescribe(t *testing.T) {
 	tests := []struct {
 		c    rune
@@ -28,6 +30,8 @@ func TestDescribe(t *testing.T) {
 	}
 }
 
+// TestDescribeDisallowed comprueba el nombre de los caracteres de control y
+// de los no-caracteres.
 func TestDescribeDisallowed(t *testing.T) {
 	tests := []struct {
 		c    rune

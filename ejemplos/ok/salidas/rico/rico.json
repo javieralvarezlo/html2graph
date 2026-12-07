@@ -29,7 +29,7 @@
     {"_id": "n25", "_type": "vertex", "label": "td", "kind": "element"},
     {"_id": "n26", "_type": "vertex", "label": "Niebla", "kind": "text"},
     {"_id": "n27", "_type": "vertex", "label": "td", "kind": "element"},
-    {"_id": "n28", "_type": "vertex", "label": "12 &euro;", "kind": "text"},
+    {"_id": "n28", "_type": "vertex", "label": "12 €", "kind": "text"},
     {"_id": "n29", "_type": "vertex", "label": "form action=\"/pedido\" method=\"post\"", "kind": "element"},
     {"_id": "n30", "_type": "vertex", "label": "label for=\"correo\"", "kind": "element"},
     {"_id": "n31", "_type": "vertex", "label": "Correo", "kind": "text"},

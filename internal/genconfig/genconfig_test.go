@@ -83,7 +83,7 @@ func TestParse(t *testing.T) {
 			name: "mínima, con los valores por defecto",
 			src:  `{"nombre": "x", "categorias": {"t": ["td"]}}`,
 			want: Config{
-				Nombre: "x", Fichero: "x.json",
+				Nombre: "x", Fichero: "dir/x.json",
 				Categorias: []Categoria{{"t", []string{"td"}, rules.Include}},
 				Otros:      rules.Include, Textos: true, Atributos: rules.AttrsInNode,
 			},
@@ -93,7 +93,7 @@ func TestParse(t *testing.T) {
 			src: `{"nombre": "a-1", "descripcion": "d", "categorias": {"t": ["td", "tr"], "f": ["form"], "v": []},
 				"acciones": {"f": "ignorar", "t": "incluir"}, "otros": "aplanar", "textos": false, "atributos": "como_hijos"}`,
 			want: Config{
-				Nombre: "a-1", Descripcion: "d", Fichero: "x.json",
+				Nombre: "a-1", Descripcion: "d", Fichero: "dir/x.json",
 				Categorias: []Categoria{
 					{"t", []string{"td", "tr"}, rules.Include},
 					{"f", []string{"form"}, rules.Ignore},
@@ -106,7 +106,7 @@ func TestParse(t *testing.T) {
 			name: "acciones y otros antes que las categorías",
 			src:  `{"acciones": {"b": "aplanar"}, "otros": "ignorar", "atributos": "ninguno", "nombre": "x", "categorias": {"a": ["p"], "b": ["span"]}}`,
 			want: Config{
-				Nombre: "x", Fichero: "x.json",
+				Nombre: "x", Fichero: "dir/x.json",
 				Categorias: []Categoria{{"a", []string{"p"}, rules.Ignore}, {"b", []string{"span"}, rules.Flatten}},
 				Otros:      rules.Ignore, Textos: true, Atributos: rules.AttrsNone,
 			},
@@ -115,7 +115,7 @@ func TestParse(t *testing.T) {
 			name: "etiquetas con todos los caracteres admitidos",
 			src:  `{"nombre": "x", "categorias": {"c": ["x-y", "a_b", "svg:rect", "a.b", "h1", "ñandú"]}}`,
 			want: Config{
-				Nombre: "x", Fichero: "x.json",
+				Nombre: "x", Fichero: "dir/x.json",
 				Categorias: []Categoria{{"c", []string{"x-y", "a_b", "svg:rect", "a.b", "h1", "ñandú"}, rules.Include}},
 				Otros:      rules.Include, Textos: true,
 			},
@@ -257,14 +257,25 @@ var todosCategorias = []string{
 	"incrustado", "scripts", "edicion", "tablas", "formularios", "interactivos", "otros_elementos",
 }
 
+// proyecto son las configuraciones de config/ que forman parte del
+// proyecto. Las que se añadan (por ejemplo, para probar el generador) solo
+// tienen que ser correctas: pueden tener avisos y categorías propias.
+var proyecto = []string{"atributos", "tablas", "texto", "todos"}
+
 // TestConfiguracionesDelProyecto comprueba las configuraciones de config/:
-// son correctas y sin avisos, se llaman como su fichero, todos.json tiene
-// las catorce categorías en el orden del enunciado con todo incluido, y
-// cada categoría de las demás tiene las mismas etiquetas que en todos.json.
+// todas son correctas; las del proyecto, además, no tienen avisos, se
+// llaman como su fichero, y cada una de sus categorías tiene las mismas
+// etiquetas que en todos.json, que tiene las catorce categorías en el
+// orden del enunciado con todo incluido.
 func TestConfiguracionesDelProyecto(t *testing.T) {
 	paths, err := filepath.Glob("../../config/*.json")
 	if err != nil || len(paths) == 0 {
 		t.Fatalf("no hay configuraciones: %v", err)
+	}
+	for _, name := range proyecto {
+		if !slices.Contains(paths, filepath.Join("..", "..", "config", name+".json")) {
+			t.Errorf("falta la configuración del proyecto config/%s.json", name)
+		}
 	}
 	todos, _, err := Load("../../config/todos.json")
 	if err != nil {
@@ -293,6 +304,9 @@ func TestConfiguracionesDelProyecto(t *testing.T) {
 		cfg, avisos, err := Load(path)
 		if err != nil {
 			t.Errorf("%v", err)
+			continue
+		}
+		if !slices.Contains(proyecto, strings.TrimSuffix(filepath.Base(path), ".json")) {
 			continue
 		}
 		if len(avisos) > 0 {

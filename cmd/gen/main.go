@@ -25,12 +25,17 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"go/parser"
+	"go/token"
 	"io"
 	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/javieralvarezlo/html2graph/internal/gen"
 	"github.com/javieralvarezlo/html2graph/internal/genconfig"
@@ -60,15 +65,16 @@ de la configuración incrustadas.
 Opciones:
   -config fichero  configuración del transformador (obligatoria)
   -o dir           directorio del paquete que se genera (por defecto,
-                   transformadores/<nombre>, con el nombre de la
-                   configuración); se crea si no existe
+                   transformadores/<nombre> en la raíz del módulo, con
+                   el nombre de la configuración); se crea si no existe
   -reglas          genera solo rules_gen.go, para un paquete cuyo main.go
                    está escrito a mano (el transformador principal,
                    cmd/munger); no se combina con -build
   -build           compila el transformador después de generarlo, con
                    go build, en <bin>/munger-<nombre> (.exe en Windows);
                    el directorio -o tiene que estar dentro del módulo
-  -bin dir         directorio de los binarios de -build (por defecto, bin)
+  -bin dir         directorio de los binarios de -build (por defecto, bin
+                   en la raíz del módulo)
   -h               muestra esta ayuda
 
 Ejemplos:
@@ -81,6 +87,8 @@ Códigos de salida: 0 correcto, 1 error en la configuración, al escribir o al
 compilar, 2 error de uso.
 `
 
+// main ejecuta el generador con los argumentos de la orden y termina con su
+// código de salida.
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
@@ -91,7 +99,7 @@ type options struct {
 	dir      string // directorio del paquete; vacío para el de por defecto
 	onlyRule bool   // -reglas: solo rules_gen.go
 	build    bool   // -build: compilar tras generar
-	bin      string // directorio de los binarios
+	bin      string // directorio de los binarios; vacío para el de por defecto
 }
 
 // run ejecuta el generador con los argumentos args (sin el nombre del
@@ -129,7 +137,7 @@ func parseArgs(args []string) (options, error) {
 	flags.StringVar(&opts.dir, "o", "", "directorio del paquete")
 	flags.BoolVar(&opts.onlyRule, "reglas", false, "solo rules_gen.go")
 	flags.BoolVar(&opts.build, "build", false, "compilar")
-	flags.StringVar(&opts.bin, "bin", "bin", "directorio de los binarios")
+	flags.StringVar(&opts.bin, "bin", "", "directorio de los binarios")
 
 	err := flags.Parse(args)
 	if errors.Is(err, flag.ErrHelp) {
@@ -148,7 +156,7 @@ func parseArgs(args []string) (options, error) {
 		return options{}, errors.New("falta la opción -config con el fichero de configuración")
 	case set["o"] && opts.dir == "":
 		return options{}, errors.New("la opción -o necesita un directorio")
-	case opts.bin == "":
+	case set["bin"] && opts.bin == "":
 		return options{}, errors.New("la opción -bin necesita un directorio")
 	case opts.onlyRule && opts.build:
 		// Con -reglas el main.go del paquete es el escrito a mano del
@@ -173,17 +181,40 @@ func generate(opts options, stderr io.Writer) error {
 		fmt.Fprintf(stderr, "gen: aviso: %s:%s\n", opts.config, a)
 	}
 
+	// Las rutas por defecto (transformadores/<nombre> y bin) son de la raíz
+	// del módulo, desde cualquier directorio dentro de él; fuera, del
+	// directorio actual. La cabecera del código generado nombra la
+	// configuración también desde la raíz, para que no dependa de dónde se
+	// ejecute gen.
+	root, rootErr := currentModuleRoot()
+	if rootErr != nil {
+		root = ""
+	}
+	label, err := configLabel(opts.config, root)
+	if err != nil {
+		return err
+	}
+	cfg.Fichero = label
 	dir := opts.dir
 	if dir == "" {
-		dir = filepath.Join("transformadores", cfg.Nombre)
+		dir = fromRoot(root, "transformadores", cfg.Nombre)
+	}
+	bin := opts.bin
+	if bin == "" {
+		bin = fromRoot(root, "bin")
 	}
 
 	// Lo que puede fallar antes de escribir se comprueba antes: con
-	// -build, que el paquete quede dentro del módulo; después, generar los
-	// dos ficheros. Un error no deja nada escrito.
-	var root, pkg string
+	// -build, que haya módulo y que el paquete quede dentro de él;
+	// después, generar los ficheros (uno con -reglas, dos sin ella) y
+	// comprobar lo que ya hay en el directorio. Un error no deja nada
+	// escrito.
+	var pkg string
 	if opts.build {
-		root, pkg, err = packagePath(dir)
+		if rootErr != nil {
+			return rootErr
+		}
+		pkg, err = packagePath(root, dir)
 		if err != nil {
 			return err
 		}
@@ -192,17 +223,8 @@ func generate(opts options, stderr io.Writer) error {
 	if err != nil {
 		return err
 	}
-
-	// El main.go de un paquete escrito a mano no se pisa: sin -reglas solo
-	// se sustituye un main.go generado, y con -reglas tiene que existir ya
-	// uno, porque si no el paquete quedaría sin main y no compilaría.
-	mainPath := filepath.Join(dir, "main.go")
-	existing, err := os.ReadFile(mainPath)
-	switch {
-	case opts.onlyRule && err != nil:
-		return fmt.Errorf("«%s» no existe: -reglas genera solo rules_gen.go y el paquete quedaría sin main; genere sin -reglas o escriba antes el main.go", mainPath)
-	case !opts.onlyRule && err == nil && !bytes.HasPrefix(existing, []byte("// Code generated ")):
-		return fmt.Errorf("«%s» no es un fichero generado y se sobrescribiría; para generar solo las reglas de un paquete con main.go propio, use -reglas", mainPath)
+	if err := checkDir(dir, opts.onlyRule); err != nil {
+		return err
 	}
 
 	if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -216,7 +238,7 @@ func generate(opts options, stderr io.Writer) error {
 	}
 
 	if opts.build {
-		return build(root, pkg, opts.bin, cfg.Nombre)
+		return build(root, pkg, bin, cfg.Nombre)
 	}
 
 	return nil
@@ -249,36 +271,160 @@ func render(cfg *genconfig.Config, onlyRules bool) ([]file, error) {
 	return append(files, file{gen.MainFile, mainSrc}), nil
 }
 
-// packagePath busca la raíz del módulo de html2graph subiendo desde el
-// directorio actual y devuelve esa raíz y la ruta del paquete dir relativa a
-// ella, en la forma que entiende go build (./transformadores/tablas). Es un
-// error que no haya módulo o que dir quede fuera de él: el código generado
-// importa paquetes internal/, que fuera del módulo no pueden importarse.
-func packagePath(dir string) (root, pkg string, err error) {
+// currentModuleRoot devuelve la raíz del módulo de html2graph que contiene
+// el directorio actual (véase moduleRoot), o un error si no está dentro de
+// él.
+func currentModuleRoot() (string, error) {
 	cwd, err := os.Getwd()
 	if err != nil {
-		return "", "", fmt.Errorf("no se puede saber el directorio actual: %v", err)
-	}
-	root, err = moduleRoot(cwd)
-	if err != nil {
-		return "", "", err
+		return "", fmt.Errorf("no se puede saber el directorio actual: %v", err)
 	}
 
+	return moduleRoot(cwd)
+}
+
+// fromRoot devuelve la ruta de elem dentro de la raíz del módulo root,
+// relativa al directorio actual para que los mensajes sean cortos
+// (transformadores/tablas desde la raíz, ../transformadores/tablas desde
+// config). Sin raíz (root vacío), elem es relativa al directorio actual.
+func fromRoot(root string, elem ...string) string {
+	path := filepath.Join(elem...)
+	if root == "" {
+		return path
+	}
+	abs := filepath.Join(root, path)
+	if cwd, err := os.Getwd(); err == nil {
+		if rel, err := filepath.Rel(cwd, abs); err == nil {
+			return rel
+		}
+	}
+
+	return abs
+}
+
+// configLabel devuelve cómo nombra el código generado el fichero de
+// configuración config: su ruta desde la raíz del módulo root, con '/'
+// (config/tablas.json), o, si queda fuera del módulo o no lo hay (root
+// vacío), su ruta completa. La ruta va en comentarios de Go, así que tiene
+// que ser UTF-8 válido y no tener caracteres de control: un salto de línea
+// terminaría el comentario y el resto se leería como código.
+func configLabel(config, root string) (string, error) {
+	// El nombre se comprueba tal como llega, antes de filepath.Abs: en
+	// Windows, Abs rechaza un NUL con un error poco claro y convierte los
+	// bytes que no son UTF-8 en U+FFFD, así que el resultado ya no los
+	// mostraría.
+	if err := checkLabel(config); err != nil {
+		return "", err
+	}
+	abs, err := filepath.Abs(config)
+	if err != nil {
+		return "", fmt.Errorf("ruta «%s» no válida: %v", config, err)
+	}
+	label := abs
+	if root != "" {
+		if rel, err := filepath.Rel(root, abs); err == nil && !outside(rel) {
+			label = rel
+		}
+	}
+	label = filepath.ToSlash(label)
+	if err := checkLabel(label); err != nil {
+		return "", err
+	}
+
+	return label, nil
+}
+
+// checkLabel comprueba que la ruta path puede escribirse en un comentario
+// de Go: que es UTF-8 válido y no tiene caracteres de control ni la marca
+// BOM.
+func checkLabel(path string) error {
+	bad := func(r rune) bool { return unicode.IsControl(r) || r == '\uFEFF' }
+	if !utf8.ValidString(path) || strings.ContainsFunc(path, bad) {
+		return fmt.Errorf("el nombre del fichero de configuración %s no puede escribirse en el código generado, "+
+			"que lo cita en un comentario: tiene caracteres de control o no es UTF-8 válido; cámbielo de nombre", strconv.Quote(path))
+	}
+
+	return nil
+}
+
+// outside dice si la ruta relativa rel (de filepath.Rel) sale del
+// directorio desde el que se calculó.
+func outside(rel string) bool {
+	return rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator))
+}
+
+// packagePath devuelve la ruta del paquete dir relativa a la raíz del
+// módulo root, en la forma que entiende go build (./transformadores/tablas).
+// Es un error que dir quede fuera del módulo: el código generado importa
+// paquetes internal/, que fuera del módulo no pueden importarse.
+func packagePath(root, dir string) (string, error) {
 	abs, err := filepath.Abs(dir)
 	if err != nil {
-		return "", "", fmt.Errorf("ruta «%s» no válida: %v", dir, err)
+		return "", fmt.Errorf("ruta «%s» no válida: %v", dir, err)
 	}
 	rel, err := filepath.Rel(root, abs)
-	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-		return "", "", fmt.Errorf("el directorio «%s» queda fuera del módulo html2graph (%s): "+
+	if err != nil || outside(rel) {
+		return "", fmt.Errorf("el directorio «%s» queda fuera del módulo html2graph (%s): "+
 			"el transformador generado importa sus paquetes internal/ y solo puede compilarse dentro de él", dir, root)
 	}
 
 	if rel == "." {
-		return root, ".", nil
+		return ".", nil
 	}
 
-	return root, "./" + filepath.ToSlash(rel), nil
+	return "./" + filepath.ToSlash(rel), nil
+}
+
+// checkDir comprueba que los ficheros generados pueden escribirse en el
+// directorio dir sin estropear lo que ya hay en él:
+//
+//   - rules_gen.go, si existe, tiene que ser un fichero generado;
+//   - sin -reglas (onlyRules falso), el main.go que hubiera también; con
+//     -reglas tiene que existir ya uno, porque si no el paquete quedaría
+//     sin main y no compilaría;
+//   - el resto de ficheros .go tienen que ser del paquete main (o de sus
+//     pruebas, main_test): el transformador es un paquete main, y en el
+//     directorio de otro paquete (-o internal/rules) dejaría el módulo sin
+//     compilar.
+//
+// Un directorio que no existe siempre vale, salvo con -reglas.
+func checkDir(dir string, onlyRules bool) error {
+	mainPath := filepath.Join(dir, gen.MainFile)
+	mainSrc, err := os.ReadFile(mainPath)
+	switch {
+	case onlyRules && err != nil:
+		return fmt.Errorf("«%s» no existe: -reglas genera solo rules_gen.go y el paquete quedaría sin main; genere sin -reglas o escriba antes el main.go", mainPath)
+	case !onlyRules && err == nil && !generated(mainSrc):
+		return fmt.Errorf("«%s» no es un fichero generado y se sobrescribiría; para generar solo las reglas de un paquete con main.go propio, use -reglas", mainPath)
+	}
+
+	rulesPath := filepath.Join(dir, gen.RulesFile)
+	if rulesSrc, err := os.ReadFile(rulesPath); err == nil && !generated(rulesSrc) {
+		return fmt.Errorf("«%s» no es un fichero generado y se sobrescribiría; elija otro directorio con -o", rulesPath)
+	}
+
+	paths, _ := filepath.Glob(filepath.Join(dir, "*.go"))
+	for _, path := range paths {
+		if filepath.Base(path) == gen.RulesFile {
+			continue
+		}
+		f, err := parser.ParseFile(token.NewFileSet(), path, nil, parser.PackageClauseOnly)
+		if err != nil {
+			return fmt.Errorf("no se puede saber de qué paquete es «%s»: %v", path, err)
+		}
+		if pkg := f.Name.Name; pkg != "main" && pkg != "main_test" {
+			return fmt.Errorf("«%s» es del paquete %s: el transformador generado es un paquete main y no puede ir "+
+				"en el directorio de otro paquete; elija otro directorio con -o", path, pkg)
+		}
+	}
+
+	return nil
+}
+
+// generated dice si src es un fichero generado: si empieza por la cabecera
+// «// Code generated ».
+func generated(src []byte) bool {
+	return bytes.HasPrefix(src, []byte("// Code generated "))
 }
 
 // moduleRoot devuelve el primer directorio, empezando por dir y subiendo

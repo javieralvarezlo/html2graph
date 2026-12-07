@@ -78,7 +78,6 @@ Ejemplos:
   %[1]s -out graphml -o anidado.graphml ejemplos/ok/anidado.json
   %[1]s -in html -out gml -o pagina.gml pagina.txt
   %[1]s -all salidas ejemplos/ok/anidado.json
-  %[1]s ejemplos/ok/enunciado.html | dot -Tpng -o enunciado.png
 
 Códigos de salida: 0 correcto, 1 error en la entrada, 2 error de uso.
 `
@@ -289,11 +288,14 @@ func sameFile(a, b string) bool {
 
 // convert lee el fichero de entrada y devuelve el grafo ya escrito en el
 // formato de cada destino, en el mismo orden, transformando el árbol con
-// las reglas r. Es el pipeline del code
-// munger: tokenizer → parser → transformación → aplanado → plantilla. La
-// entrada se analiza una sola vez aunque haya varios destinos, y todas las
-// salidas se generan completas en memoria para no dejar ficheros a medias
-// si algo falla.
+// las reglas r. Es el pipeline del code munger: tokenizer → parser →
+// transformación → aplanado → plantilla. La entrada se analiza una sola vez
+// aunque haya varios destinos, y todas las salidas se generan completas en
+// memoria para no dejar ficheros a medias si algo falla.
+//
+// Los errores llevan delante el fichero de entrada: los que tienen posición
+// quedan como «fichero:línea:columna: mensaje» y el resto como «fichero:
+// mensaje».
 func convert(opts options, r rules.Rules) ([][]byte, error) {
 	src, err := readInput(opts.input)
 	if err != nil {
@@ -345,35 +347,92 @@ func readInput(path string) (string, error) {
 
 // writeOutputs escribe cada salida outs[i] en el destino opts.targets[i].
 // Con -all crea antes el directorio, si no existe.
-func writeOutputs(opts options, outs [][]byte, stdout io.Writer) error {
+//
+// Los ficheros se escriben en dos pasos para no dejar nunca uno a medias ni
+// una parte de los de -all: primero cada salida en un fichero temporal del
+// mismo directorio que su destino y, solo si se han escrito todas, se
+// renombran a sus nombres definitivos (un renombrado dentro de un
+// directorio sustituye el fichero de una vez). Si algo falla antes, se
+// borran los temporales, y el directorio de -all si lo había creado esta
+// ejecución y ha quedado vacío.
+func writeOutputs(opts options, outs [][]byte, stdout io.Writer) (err error) {
 	if opts.allDir != "" {
+		_, statErr := os.Stat(opts.allDir)
 		if err := os.MkdirAll(opts.allDir, 0o755); err != nil {
 			return fmt.Errorf("no se puede crear el directorio «%s»: %v", opts.allDir, cause(err))
 		}
-	}
-	for i, t := range opts.targets {
-		if err := writeOutput(t.path, outs[i], stdout); err != nil {
-			return err
+		if errors.Is(statErr, fs.ErrNotExist) {
+			defer func() {
+				if err != nil {
+					os.Remove(opts.allDir)
+				}
+			}()
 		}
+	}
+
+	var temps []string
+	defer func() {
+		if err != nil {
+			for _, tmp := range temps {
+				os.Remove(tmp)
+			}
+		}
+	}()
+	for i, t := range opts.targets {
+		if t.path == "" {
+			if _, err := stdout.Write(outs[i]); err != nil {
+				return fmt.Errorf("no se puede escribir la salida: %v", err)
+			}
+			continue
+		}
+		tmp, err := writeTemp(t.path, outs[i])
+		if err != nil {
+			return fmt.Errorf("no se puede escribir «%s»: %v", t.path, err)
+		}
+		temps = append(temps, tmp)
+	}
+
+	// Todo escrito: los temporales pasan a ser los ficheros de salida.
+	for _, t := range opts.targets {
+		if t.path == "" {
+			continue
+		}
+		if err := os.Rename(temps[0], t.path); err != nil {
+			return fmt.Errorf("no se puede escribir «%s»: %v", t.path, cause(err))
+		}
+		temps = temps[1:]
 	}
 
 	return nil
 }
 
-// writeOutput escribe out en el fichero path o, si path está vacío, en
-// stdout. Si falla, el mensaje nombra el fichero, como los de lectura.
-func writeOutput(path string, out []byte, stdout io.Writer) error {
-	if path == "" {
-		if _, err := stdout.Write(out); err != nil {
-			return fmt.Errorf("no se puede escribir la salida: %v", err)
-		}
-		return nil
+// writeTemp escribe out en un fichero temporal nuevo junto a path y
+// devuelve su nombre. Antes comprueba que path no es un directorio, porque
+// el renombrado posterior fallaría y para entonces ya podría haber otras
+// salidas escritas.
+func writeTemp(path string, out []byte) (string, error) {
+	if info, err := os.Stat(path); err == nil && info.IsDir() {
+		return "", errors.New("es un directorio")
 	}
-	if err := os.WriteFile(path, out, 0o644); err != nil {
-		return fmt.Errorf("no se puede escribir «%s»: %v", path, cause(err))
+	f, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".*.tmp")
+	if err != nil {
+		return "", cause(err)
+	}
+	_, err = f.Write(out)
+	if err == nil {
+		// CreateTemp crea el fichero solo legible por su dueño; las
+		// salidas tienen los permisos habituales, como con os.WriteFile.
+		err = f.Chmod(0o644)
+	}
+	if closeErr := f.Close(); err == nil {
+		err = closeErr
+	}
+	if err != nil {
+		os.Remove(f.Name())
+		return "", cause(err)
 	}
 
-	return nil
+	return f.Name(), nil
 }
 
 // cause devuelve la causa de un error del sistema de ficheros sin la ruta,

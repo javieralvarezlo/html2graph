@@ -19,6 +19,8 @@ func leerTodo(r *Reader) []string {
 	}
 }
 
+// TestReaderPosiciones comprueba la línea y la columna de cada carácter con
+// los distintos saltos de línea, acentos, tabuladores y la marca BOM.
 func TestReaderPosiciones(t *testing.T) {
 	tests := []struct {
 		name string
@@ -44,6 +46,7 @@ func TestReaderPosiciones(t *testing.T) {
 	}
 }
 
+// TestReaderPeek comprueba que Peek y PeekAt miran sin avanzar.
 func TestReaderPeek(t *testing.T) {
 	r := NewReader("ab")
 	if c, ok := r.Peek(); !ok || c != 'a' {
@@ -71,6 +74,7 @@ func TestReaderPeek(t *testing.T) {
 	}
 }
 
+// TestReaderHasPrefix comprueba HasPrefix y HasPrefixFold, sin avanzar.
 func TestReaderHasPrefix(t *testing.T) {
 	r := NewReader("<!DOCTYPE html>")
 	r.Next()
@@ -100,6 +104,8 @@ func TestReaderHasPrefix(t *testing.T) {
 	}
 }
 
+// TestReaderUTF8Invalido comprueba el error, con posición, de un fichero que
+// no es UTF-8 válido.
 func TestReaderUTF8Invalido(t *testing.T) {
 	tests := []struct {
 		name string
@@ -129,6 +135,8 @@ func TestReaderUTF8Invalido(t *testing.T) {
 	}
 }
 
+// TestReaderCaracterNoAdmitido comprueba el error, con posición, de un
+// carácter que no cumple IsAllowed.
 func TestReaderCaracterNoAdmitido(t *testing.T) {
 	tests := []struct {
 		name string
@@ -161,6 +169,7 @@ func TestReaderCaracterNoAdmitido(t *testing.T) {
 	}
 }
 
+// TestIsAllowed comprueba qué caracteres se admiten y cuáles no.
 func TestIsAllowed(t *testing.T) {
 	tests := []struct {
 		c    rune
@@ -194,6 +203,8 @@ func TestIsAllowed(t *testing.T) {
 	}
 }
 
+// TestIsSpace comprueba los espacios en blanco admitidos y que U+00A0 no lo
+// es.
 func TestIsSpace(t *testing.T) {
 	for _, c := range " \t\n\r\f" {
 		if !IsSpace(c) {

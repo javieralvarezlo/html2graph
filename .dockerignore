@@ -1,0 +1,7 @@
+# Solo se envía a Docker lo que necesita la compilación.
+*
+!go.mod
+!cmd
+!internal
+!config
+!transformadores

@@ -56,7 +56,7 @@ var templates = template.Must(template.New("gen").Funcs(template.FuncMap{
 // data son los datos que reciben las plantillas, ya preparados: los nombres
 // de las constantes de Go y las categorías ordenadas.
 type data struct {
-	Fichero     string // nombre base de la configuración (tablas.json)
+	Fichero     string // ruta de la configuración (config/tablas.json)
 	Nombre      string // nombre del transformador (tablas)
 	Programa    string // nombre del programa (munger-tablas)
 	Descripcion string
@@ -152,9 +152,14 @@ func numbered(src string) string {
 }
 
 // comment devuelve text como líneas de comentario de Go («// …»), partidas
-// en palabras para que no pasen de lineWidth caracteres. Los saltos de línea del texto
-// se conservan, porque un salto dentro de un comentario // lo terminaría y
-// el resto se leería como código.
+// en palabras para que no pasen de lineWidth caracteres. Cada línea del
+// texto es un párrafo: sus palabras (separadas por cualquier espacio
+// Unicode) se reparten en líneas que empiezan por «//», y se pasa a la
+// siguiente cuando la palabra no cabe; una palabra más larga que lineWidth
+// va sola en su línea, sin partir. Un párrafo vacío da una línea «//». Los
+// saltos de línea del texto nunca se escriben tal cual, porque un salto
+// dentro de un comentario // lo terminaría y el resto se leería como
+// código.
 func comment(text string) string {
 	text = strings.ReplaceAll(text, "\r\n", "\n")
 	text = strings.ReplaceAll(text, "\r", "\n")

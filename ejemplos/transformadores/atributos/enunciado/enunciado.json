@@ -1,0 +1,22 @@
+{
+  "mode": "NORMAL",
+  "vertices": [
+    {"_id": "n0", "_type": "vertex", "label": "html", "kind": "element"},
+    {"_id": "n1", "_type": "vertex", "label": "head", "kind": "element"},
+    {"_id": "n2", "_type": "vertex", "label": "title", "kind": "element"},
+    {"_id": "n3", "_type": "vertex", "label": "body", "kind": "element"},
+    {"_id": "n4", "_type": "vertex", "label": "a", "kind": "element"},
+    {"_id": "n5", "_type": "vertex", "label": "href=\"http://www.issi.uned.es\"", "kind": "attribute"},
+    {"_id": "n6", "_type": "vertex", "label": "em", "kind": "element"},
+    {"_id": "n7", "_type": "vertex", "label": "b", "kind": "element"}
+  ],
+  "edges": [
+    {"_id": "e0", "_type": "edge", "_outV": "n0", "_inV": "n1", "_label": "child"},
+    {"_id": "e1", "_type": "edge", "_outV": "n1", "_inV": "n2", "_label": "child"},
+    {"_id": "e2", "_type": "edge", "_outV": "n0", "_inV": "n3", "_label": "child"},
+    {"_id": "e3", "_type": "edge", "_outV": "n3", "_inV": "n4", "_label": "child"},
+    {"_id": "e4", "_type": "edge", "_outV": "n4", "_inV": "n5", "_label": "child"},
+    {"_id": "e5", "_type": "edge", "_outV": "n3", "_inV": "n6", "_label": "child"},
+    {"_id": "e6", "_type": "edge", "_outV": "n3", "_inV": "n7", "_label": "child"}
+  ]
+}

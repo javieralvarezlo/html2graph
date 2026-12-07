@@ -16,7 +16,7 @@ digraph html2graph {
 	n13 [label="Título"];
 	n14 [label="Precio"];
 	n15 [label="Niebla"];
-	n16 [label="12 &amp;euro;"];
+	n16 [label="12 €"];
 	n17 [label="Correo"];
 	n18 [label="hr"];
 	n19 [label="Enviar"];

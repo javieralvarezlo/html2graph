@@ -18,6 +18,10 @@ type builder struct {
 	// Texto, nombre de etiqueta, comentario o declaración.
 	value strings.Builder
 
+	// En un texto, posición del primer carácter que no es un espacio; 0
+	// mientras no haya ninguno.
+	textLine, textCol int
+
 	// Atributos ya cerrados, en orden de aparición.
 	attrs []token.Attr
 
@@ -38,6 +42,17 @@ func (b *builder) token(kind token.Kind) token.Token {
 		Attrs: b.attrs,
 		Line:  b.line,
 		Col:   b.col,
+
+		TextLine: b.textLine,
+		TextCol:  b.textCol,
+	}
+}
+
+// markText apunta, si es el primero, la posición line:col de un carácter
+// del texto que no es un espacio.
+func (b *builder) markText(line, col int) {
+	if b.textLine == 0 {
+		b.textLine, b.textCol = line, col
 	}
 }
 

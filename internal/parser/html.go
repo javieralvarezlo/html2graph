@@ -15,6 +15,20 @@ import (
 	"github.com/javieralvarezlo/html2graph/internal/token"
 )
 
+// MaxDepth es el máximo de elementos HTML, o de objetos y arrays JSON,
+// abiertos a la vez. Los parsers no son recursivos, pero las etapas
+// siguientes (la transformación y el aplanado) recorren el árbol con
+// recursión, y un documento de millones de niveles agotaría la pila del
+// programa; con este límite, el mismo que el de encoding/json, el documento
+// se rechaza con un error de posición. Ningún documento real se acerca.
+const MaxDepth = 10000
+
+// errDepth devuelve el error de un documento que pasa de MaxDepth niveles,
+// en la posición del token que abriría el nivel de más.
+func errDepth(tok token.Token, what string) error {
+	return token.Errorf(tok.Line, tok.Col, "anidamiento demasiado profundo: %s abriría el nivel %d y el máximo es %d", what, MaxDepth+1, MaxDepth)
+}
+
 // voidElements son los elementos vacíos de HTML: no tienen contenido ni
 // etiqueta de cierre, así que su apertura no se apila.
 var voidElements = map[string]bool{
@@ -50,6 +64,12 @@ type htmlParser struct {
 // limpian de espacios y los formados solo por espacios se descartan. Los IDs
 // de los nodos son consecutivos desde 0 en orden de creación, que coincide
 // con el preorden del árbol.
+//
+// El análisis usa una pila con los elementos abiertos: cada nodo nuevo se
+// cuelga del elemento de la cima, una apertura apila su elemento y un
+// cierre tiene que casar con la cima para desapilarlo. Al llegar a EOF la
+// pila tiene que estar vacía. El HTML mal formado nunca se repara: el
+// primer problema termina el análisis con su error.
 func ParseHTML(t token.Tokenizer) (*model.Node, error) {
 	p := &htmlParser{}
 	for {
@@ -119,6 +139,9 @@ func (p *htmlParser) element(tok token.Token) error {
 	if tok.Kind == token.SelfClosing || voidElements[tok.Value] {
 		return nil
 	}
+	if len(p.stack) == MaxDepth {
+		return errDepth(tok, "<"+tok.Value+">")
+	}
 	p.stack = append(p.stack, openElement{n, tok.Line, tok.Col})
 
 	return nil
@@ -165,10 +188,11 @@ func (p *htmlParser) text(tok token.Token) error {
 	}
 
 	// Fuera de la raíz solo se admiten espacios. El error señala el primer
-	// carácter que no lo es, no el principio del token.
+	// carácter que no lo es, no el principio del token; esa posición la
+	// apunta el tokenizer, porque las entidades (&#10;) ocupan en la entrada
+	// más que su carácter y no puede deducirse del texto.
 	if len(p.stack) == 0 {
-		line, col := firstNonSpace(tok)
-		return token.Errorf(line, col, "texto fuera del elemento raíz")
+		return token.Errorf(tok.TextLine, tok.TextCol, "texto fuera del elemento raíz")
 	}
 
 	p.stack[len(p.stack)-1].node.AppendChild(p.newNode(model.Text, s))
@@ -217,22 +241,4 @@ func cleanText(s string) string {
 	}
 
 	return b.String()
-}
-
-// firstNonSpace devuelve la posición del primer carácter del texto de tok
-// que no es un espacio, contando desde la posición del token.
-func firstNonSpace(tok token.Token) (line, col int) {
-	line, col = tok.Line, tok.Col
-	for _, c := range tok.Value {
-		switch {
-		case !token.IsSpace(c):
-			return line, col
-		case c == '\n':
-			line, col = line+1, 1
-		default:
-			col++
-		}
-	}
-
-	return line, col
 }

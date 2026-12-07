@@ -36,7 +36,7 @@
       <node id="n25" label="td"><attvalues><attvalue for="kind" value="element"/></attvalues></node>
       <node id="n26" label="Niebla"><attvalues><attvalue for="kind" value="text"/></attvalues></node>
       <node id="n27" label="td"><attvalues><attvalue for="kind" value="element"/></attvalues></node>
-      <node id="n28" label="12 &amp;euro;"><attvalues><attvalue for="kind" value="text"/></attvalues></node>
+      <node id="n28" label="12 €"><attvalues><attvalue for="kind" value="text"/></attvalues></node>
       <node id="n29" label="form action=&quot;/pedido&quot; method=&quot;post&quot;"><attvalues><attvalue for="kind" value="element"/></attvalues></node>
       <node id="n30" label="label for=&quot;correo&quot;"><attvalues><attvalue for="kind" value="element"/></attvalues></node>
       <node id="n31" label="Correo"><attvalues><attvalue for="kind" value="text"/></attvalues></node>

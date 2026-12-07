@@ -28,7 +28,7 @@ digraph html2graph {
 	n25 [label="td"];
 	n26 [label="Niebla"];
 	n27 [label="td"];
-	n28 [label="12 &amp;euro;"];
+	n28 [label="12 €"];
 	n29 [label="form action=\"/pedido\" method=\"post\""];
 	n30 [label="label for=\"correo\""];
 	n31 [label="Correo"];

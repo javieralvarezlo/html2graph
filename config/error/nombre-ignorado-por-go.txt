@@ -1,0 +1,1 @@
+gen: config/error/nombre-ignorado-por-go.json:2:13: nombre "testdata" no válido: la orden go no incluye un directorio transformadores/testdata en ./..., y el transformador quedaría fuera de las pruebas y de make dist

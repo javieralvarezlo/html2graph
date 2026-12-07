@@ -124,12 +124,18 @@ type Attr struct {
 //   - Attrs: atributos de StartTag y SelfClosing, en el orden en que
 //     aparecen en la entrada. Vacío en el resto de clases.
 //   - Line, Col: posición del primer carácter del token, desde 1.
+//   - TextLine, TextCol: solo en Text, posición en la entrada del primer
+//     carácter que no es un espacio (el '&' si ese carácter sale de una
+//     entidad); 0 si el texto es todo espacios. No se deduce de Value
+//     porque las entidades ocupan en la entrada más que su carácter.
 type Token struct {
 	Kind  Kind
 	Value string
 	Attrs []Attr
 	Line  int
 	Col   int
+
+	TextLine, TextCol int
 }
 
 // String devuelve una representación compacta del token, pensada para

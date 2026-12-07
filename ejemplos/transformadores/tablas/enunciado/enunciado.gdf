@@ -1,0 +1,21 @@
+nodedef>name VARCHAR,label VARCHAR,kind VARCHAR
+n0,'html',element
+n1,'head',element
+n2,'body',element
+n3,'Ejemplo2',text
+n4,'Este texto tiene un',text
+n5,'enlace',text
+n6,'y un texto con',text
+n7,'énfasis',text
+n8,'Este texto NO tiene otro enlace y un texto con',text
+n9,'negrita',text
+edgedef>node1 VARCHAR,node2 VARCHAR,directed BOOLEAN
+n0,n1,true
+n0,n2,true
+n2,n3,true
+n2,n4,true
+n2,n5,true
+n2,n6,true
+n2,n7,true
+n2,n8,true
+n2,n9,true

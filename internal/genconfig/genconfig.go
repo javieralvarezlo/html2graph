@@ -49,7 +49,7 @@ import (
 type Config struct {
 	Nombre      string // nombre del transformador: [a-z0-9-], sin '-' en los bordes
 	Descripcion string // descripción libre; puede estar vacía
-	Fichero     string // nombre base del fichero de configuración (tablas.json)
+	Fichero     string // ruta del fichero, con '/' (config/tablas.json)
 
 	// Categorías en el orden del fichero, cada una con sus etiquetas en el
 	// orden del fichero y su acción ya resuelta.
@@ -125,8 +125,8 @@ func Load(path string) (*Config, []Aviso, error) {
 	return cfg, avisos, nil
 }
 
-// Parse comprueba la configuración src, leída del fichero fichero (del que
-// solo se guarda el nombre base, en Config.Fichero). Los errores son
+// Parse comprueba la configuración src, leída del fichero fichero (cuya
+// ruta se guarda, con '/' en todos los sistemas, en Config.Fichero). Los errores son
 // *token.PosError: los del tokenizer y el parser JSON, tal cual, y los del
 // significado de la configuración. Devuelve el primer error que encuentra.
 func Parse(src, fichero string) (*Config, []Aviso, error) {
@@ -141,7 +141,7 @@ func Parse(src, fichero string) (*Config, []Aviso, error) {
 	c := &checker{
 		positions: rec.positions,
 		cfg: &Config{
-			Fichero: filepath.Base(fichero),
+			Fichero: filepath.ToSlash(fichero),
 			Otros:   rules.Include,
 			Textos:  true,
 		},
@@ -290,6 +290,12 @@ func (c *checker) name(key, value *model.Node) error {
 	// sin extensión.
 	if windowsReserved(s) {
 		return c.errorf(value, "nombre %q no válido: es un nombre reservado en Windows y no podría crearse el directorio transformadores/%s", s, s)
+	}
+	// La orden go se salta los directorios testdata y vendor en los
+	// patrones como ./...: el transformador compilaría, pero make test,
+	// go vet y make dist no lo verían nunca.
+	if s == "testdata" || s == "vendor" {
+		return c.errorf(value, "nombre %q no válido: la orden go no incluye un directorio transformadores/%s en ./..., y el transformador quedaría fuera de las pruebas y de make dist", s, s)
 	}
 	c.cfg.Nombre = s
 

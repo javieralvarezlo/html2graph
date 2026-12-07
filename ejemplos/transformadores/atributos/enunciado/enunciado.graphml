@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <key id="label" for="node" attr.name="label" attr.type="string"/>
+  <key id="kind" for="node" attr.name="kind" attr.type="string"/>
+  <graph id="html2graph" edgedefault="directed">
+    <node id="n0"><data key="label">html</data><data key="kind">element</data></node>
+    <node id="n1"><data key="label">head</data><data key="kind">element</data></node>
+    <node id="n2"><data key="label">title</data><data key="kind">element</data></node>
+    <node id="n3"><data key="label">body</data><data key="kind">element</data></node>
+    <node id="n4"><data key="label">a</data><data key="kind">element</data></node>
+    <node id="n5"><data key="label">href=&quot;http://www.issi.uned.es&quot;</data><data key="kind">attribute</data></node>
+    <node id="n6"><data key="label">em</data><data key="kind">element</data></node>
+    <node id="n7"><data key="label">b</data><data key="kind">element</data></node>
+    <edge source="n0" target="n1"/>
+    <edge source="n1" target="n2"/>
+    <edge source="n0" target="n3"/>
+    <edge source="n3" target="n4"/>
+    <edge source="n4" target="n5"/>
+    <edge source="n3" target="n6"/>
+    <edge source="n3" target="n7"/>
+  </graph>
+</graphml>

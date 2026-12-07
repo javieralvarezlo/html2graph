@@ -6,6 +6,8 @@ import (
 	"testing"
 )
 
+// TestKindString comprueba el nombre de cada clase de token y el de una clase
+// no definida.
 func TestKindString(t *testing.T) {
 	tests := []struct {
 		k    Kind
@@ -53,6 +55,7 @@ func TestKindNamesCompleto(t *testing.T) {
 	}
 }
 
+// TestTokenString comprueba la representación compacta de los tokens.
 func TestTokenString(t *testing.T) {
 	tests := []struct {
 		name string
@@ -79,6 +82,8 @@ func TestTokenString(t *testing.T) {
 	}
 }
 
+// TestPosError comprueba el formato «línea:columna: mensaje» y que el error
+// se recupera con errors.As aunque vaya envuelto.
 func TestPosError(t *testing.T) {
 	err := Errorf(12, 7, "se esperaba </%s> y se encontró </%s>", "b", "p")
 	if got, want := err.Error(), "12:7: se esperaba </b> y se encontró </p>"; got != want {

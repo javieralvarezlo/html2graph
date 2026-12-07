@@ -27,6 +27,8 @@ import (
 //
 //go:generate go run ../gen -config ../../config/todos.json -o . -reglas
 
+// main ejecuta la línea de órdenes común con el nombre munger y las reglas
+// generadas, y termina con su código de salida.
 func main() {
 	os.Exit(cli.Run("munger", Rules{}, os.Args[1:], os.Stdout, os.Stderr))
 }

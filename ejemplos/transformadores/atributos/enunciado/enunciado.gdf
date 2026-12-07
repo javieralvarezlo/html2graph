@@ -1,0 +1,17 @@
+nodedef>name VARCHAR,label VARCHAR,kind VARCHAR
+n0,'html',element
+n1,'head',element
+n2,'title',element
+n3,'body',element
+n4,'a',element
+n5,'href="http://www.issi.uned.es"',attribute
+n6,'em',element
+n7,'b',element
+edgedef>node1 VARCHAR,node2 VARCHAR,directed BOOLEAN
+n0,n1,true
+n1,n2,true
+n0,n3,true
+n3,n4,true
+n4,n5,true
+n3,n6,true
+n3,n7,true

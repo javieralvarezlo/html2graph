@@ -2,6 +2,8 @@ package rules
 
 import "testing"
 
+// TestDefault comprueba que las reglas por defecto incluyen todo y dejan los
+// atributos en el nodo.
 func TestDefault(t *testing.T) {
 	var r Rules = Default{}
 	for _, tag := range []string{"html", "p", "a", "br", "x-desconocida", ""} {
@@ -27,6 +29,8 @@ func TestValoresCero(t *testing.T) {
 	}
 }
 
+// TestString comprueba el nombre de cada acción y modo, y el de los no
+// definidos.
 func TestString(t *testing.T) {
 	tests := []struct {
 		got, want string

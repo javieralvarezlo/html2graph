@@ -28,7 +28,7 @@ graph [
   node [ id 25 label "td" kind "element" ]
   node [ id 26 label "Niebla" kind "text" ]
   node [ id 27 label "td" kind "element" ]
-  node [ id 28 label "12&#160;&amp;euro;" kind "text" ]
+  node [ id 28 label "12&#160;&#8364;" kind "text" ]
   node [ id 29 label "form action=&quot;/pedido&quot; method=&quot;post&quot;" kind "element" ]
   node [ id 30 label "label for=&quot;correo&quot;" kind "element" ]
   node [ id 31 label "Correo" kind "text" ]

@@ -1,0 +1,26 @@
+digraph html2graph {
+	node [shape=box];
+	n0 [label="html"];
+	n1 [label="lang=\"es\""];
+	n2 [label="head"];
+	n3 [label="meta"];
+	n4 [label="charset=\"utf-8\""];
+	n5 [label="title"];
+	n6 [label="body"];
+	n7 [label="img"];
+	n8 [label="src=\"portada.png\""];
+	n9 [label="alt=\"Portada del mes\""];
+	n10 [label="width=\"120\""];
+	n11 [label="br"];
+	n0 -> n1;
+	n0 -> n2;
+	n2 -> n3;
+	n3 -> n4;
+	n2 -> n5;
+	n0 -> n6;
+	n6 -> n7;
+	n7 -> n8;
+	n7 -> n9;
+	n7 -> n10;
+	n6 -> n11;
+}

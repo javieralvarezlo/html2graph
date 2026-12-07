@@ -1,0 +1,25 @@
+nodedef>name VARCHAR,label VARCHAR,kind VARCHAR
+n0,'html',element
+n1,'lang="es"',attribute
+n2,'head',element
+n3,'meta',element
+n4,'charset="utf-8"',attribute
+n5,'title',element
+n6,'body',element
+n7,'img',element
+n8,'src="portada.png"',attribute
+n9,'alt="Portada del mes"',attribute
+n10,'width="120"',attribute
+n11,'br',element
+edgedef>node1 VARCHAR,node2 VARCHAR,directed BOOLEAN
+n0,n1,true
+n0,n2,true
+n2,n3,true
+n3,n4,true
+n2,n5,true
+n0,n6,true
+n6,n7,true
+n7,n8,true
+n7,n9,true
+n7,n10,true
+n6,n11,true

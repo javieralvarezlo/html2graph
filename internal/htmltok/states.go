@@ -35,12 +35,21 @@ func (t *Tokenizer) text(c rune, ok bool) (token.Token, bool, error) {
 		t.r.Next()
 		t.st = stTagOpen
 
-	// Las entidades se sustituyen por su carácter.
+	// Las entidades se sustituyen por su carácter. Si no es un espacio,
+	// su posición es la del '&'.
 	case c == '&':
-		t.b.value.WriteString(readEntity(t.r))
+		line, col := t.r.Pos()
+		decoded := readEntity(t.r)
+		if strings.IndexFunc(decoded, func(r rune) bool { return !token.IsSpace(r) }) >= 0 {
+			t.b.markText(line, col)
+		}
+		t.b.value.WriteString(decoded)
 
 	// Cualquier otro carácter forma parte del texto.
 	default:
+		if !token.IsSpace(c) {
+			t.b.markText(t.r.Pos())
+		}
 		t.r.Next()
 		t.b.value.WriteRune(c)
 	}
@@ -406,8 +415,11 @@ func (t *Tokenizer) doctypeOpen() (token.Token, bool, error) {
 
 // doctype lee el contenido de una declaración DOCTYPE hasta '>' (estado
 // Doctype). El valor del token es ese contenido sin espacios en los
-// extremos (normalmente "html"). Un '>' entre comillas, como en
-// <!DOCTYPE html SYSTEM "a>b">, no cierra la declaración.
+// extremos (normalmente "html"); aquí se recortan todos los espacios
+// Unicode, también U+00A0, porque el valor no llega al árbol. Un '>' entre
+// comillas, como en <!DOCTYPE html SYSTEM "a>b">, no cierra la declaración:
+// t.b.quote guarda la comilla abierta (0 si no hay ninguna), y una comilla
+// sin cerrar lleva al error de declaración sin cerrar al final del fichero.
 func (t *Tokenizer) doctype(c rune, ok bool) (token.Token, bool, error) {
 	switch {
 	case !ok:

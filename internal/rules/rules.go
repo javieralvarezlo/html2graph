@@ -93,10 +93,14 @@ type Rules interface {
 	IncludeText() bool
 }
 
-// Default son las reglas por defecto, las que usa la línea de órdenes:
-// incluyen todos los elementos y textos y dejan los atributos en el nodo,
-// como en la figura del enunciado. Con ellas la transformación devuelve una
-// copia idéntica del árbol.
+// Default son las reglas por defecto: incluyen todos los elementos y textos
+// y dejan los atributos en el nodo, como en la figura del enunciado. Con
+// ellas la transformación devuelve una copia idéntica del árbol.
+//
+// La línea de órdenes no las usa: cada transformador, también el principal
+// (cmd/munger), recibe unas reglas generadas por cmd/gen. Default se
+// conserva como referencia: las reglas generadas desde config/todos.json
+// tienen que dar las mismas respuestas, y los tests lo comprueban.
 type Default struct{}
 
 // ElementAction incluye todos los elementos.

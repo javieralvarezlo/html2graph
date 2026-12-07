@@ -1,7 +1,5 @@
-# If you prefer the allow list template instead of the deny list, see community template:
-# https://github.com/github/gitignore/blob/main/community/Golang/Go.AllowList.gitignore
-#
-# Binaries for programs and plugins
+# Binarios: los de make build y make transformador (bin/), los de make dist
+# (dist/) y bibliotecas compiladas
 bin/
 dist/
 *.exe
@@ -10,28 +8,33 @@ dist/
 *.so
 *.dylib
 
-# Test binary, built with `go test -c`
+# Binarios de prueba (go test -c), perfiles de cobertura y otros restos de
+# las pruebas
 *.test
-
-# Code coverage profiles and other test artifacts
 *.out
 coverage.*
 !coverage.go
 *.coverprofile
 profile.cov
 
-# Dependency directories (remove the comment below to include it)
-# vendor/
-
-# Go workspace file
+# Espacio de trabajo de Go
 go.work
 go.work.sum
 
-
-# env file
+# Variables de entorno
 .env
 
-# Editor/IDE
-# .idea/
-# .vscode/
+# Directorio temporal de la prueba de extremo a extremo del generador, si
+# quedara tras interrumpirla
 _e2e-gen-*/
+
+# Salidas de los ejemplos del README y de la ayuda ejecutados desde la raíz
+# del proyecto (munger -o enunciado.dot …, munger -all salidas …)
+/*.dot
+/*.gdf
+/*.gml
+/*.graphml
+/*.gexf
+/*.csv
+/*.png
+/salidas*/

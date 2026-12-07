@@ -10,9 +10,12 @@ import (
 //   - los espacios en blanco, por su nombre ("salto de línea");
 //   - la comilla simple, entre comillas dobles, para que se lea bien;
 //   - el resto de ASCII visible, entre comillas simples ('$');
-//   - cualquier otro carácter, con su código Unicode, para que no se
-//     confunda con otro parecido o invisible: un espacio de no separación
-//     parece un espacio y un acento combinante no se ve solo.
+//   - un carácter no ASCII visible, entre comillas simples y con su código
+//     Unicode detrás ('€' (U+20AC)), porque puede parecerse a otro;
+//   - cualquier otro carácter (de control, de formato, espacios Unicode,
+//     acentos combinantes), solo con su código Unicode (U+00A0), porque no
+//     se ve o no se ve solo: un espacio de no separación parece un espacio
+//     y un acento combinante se monta sobre la comilla.
 func Describe(c rune) string {
 	names := map[rune]string{
 		' ':  "' ' (espacio)",

@@ -1,0 +1,25 @@
+{
+  "nombre": "atributos",
+  "descripcion": "Enlaces, recursos y texto con formato, con cada atributo como un nodo hijo de su elemento (href, src, alt…); los bloques se aplanan y se descartan los textos y los scripts",
+  "categorias": {
+    "raiz": ["html"],
+    "metadatos": ["link", "meta", "style", "title", "base"],
+    "contenido_raiz": ["head", "body"],
+    "texto_en_linea": ["a", "abbr", "b", "bdi", "bdo", "cite", "code", "data", "dfn", "em", "i", "kbd", "mark", "q", "rb", "rp", "rt", "rtc", "ruby", "s", "samp", "small", "span", "sup", "time", "u", "var", "wbr", "br", "strong", "sub"],
+    "multimedia": ["area", "img", "map", "track", "video", "audio"],
+    "incrustado": ["embed", "object", "param", "iframe", "picture", "source", "svg", "math"],
+    "scripts": ["canvas", "noscript", "script"]
+  },
+  "acciones": {
+    "raiz": "incluir",
+    "metadatos": "incluir",
+    "contenido_raiz": "incluir",
+    "texto_en_linea": "incluir",
+    "multimedia": "incluir",
+    "incrustado": "incluir",
+    "scripts": "ignorar"
+  },
+  "otros": "aplanar",
+  "textos": false,
+  "atributos": "como_hijos"
+}

@@ -34,6 +34,8 @@ func compare(t *testing.T, got, want []string) {
 	}
 }
 
+// TestTokensCorrectos comprueba los tokens y sus posiciones para entradas
+// JSON correctas.
 func TestTokensCorrectos(t *testing.T) {
 	tests := []struct {
 		name string
@@ -103,6 +105,7 @@ func TestTokensCorrectos(t *testing.T) {
 	}
 }
 
+// TestCadenas comprueba el valor de las cadenas con sus escapes resueltos.
 func TestCadenas(t *testing.T) {
 	tests := []struct {
 		name string
@@ -160,6 +163,8 @@ func TestNumeros(t *testing.T) {
 	}
 }
 
+// TestErroresLexicos comprueba los tokens anteriores y el mensaje, con
+// posición, de cada error léxico.
 func TestErroresLexicos(t *testing.T) {
 	tests := []struct {
 		name    string

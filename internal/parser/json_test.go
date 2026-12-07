@@ -3,6 +3,7 @@ package parser
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"strconv"
 	"strings"
@@ -18,6 +19,7 @@ func parseJSON(src string) (*model.Node, error) {
 	return ParseJSON(jsontok.New(src))
 }
 
+// TestParseJSONCorrecto comprueba el árbol de documentos JSON correctos.
 func TestParseJSONCorrecto(t *testing.T) {
 	tests := []struct {
 		name string
@@ -98,6 +100,8 @@ func TestParseJSONCorrecto(t *testing.T) {
 	}
 }
 
+// TestParseJSONErrores comprueba el mensaje, con posición, de cada error
+// sintáctico de JSON.
 func TestParseJSONErrores(t *testing.T) {
 	tests := []struct {
 		name string
@@ -267,10 +271,10 @@ func TestParseJSONComoEncodingJSON(t *testing.T) {
 	}
 }
 
-// TestParseJSONProfundo comprueba que un array anidado 100 000 veces no
-// agota la pila del parser (que no es recursivo) ni la del aplanado.
+// TestParseJSONProfundo comprueba que un array anidado hasta el máximo
+// (MaxDepth) se analiza y se aplana.
 func TestParseJSONProfundo(t *testing.T) {
-	const depth = 100000
+	const depth = MaxDepth
 	root, err := parseJSON(strings.Repeat("[", depth) + strings.Repeat("]", depth))
 	if err != nil {
 		t.Fatalf("error inesperado: %v", err)
@@ -283,7 +287,7 @@ func TestParseJSONProfundo(t *testing.T) {
 
 	// Sin cerrar, el error señala el corchete más interno.
 	_, err = parseJSON(strings.Repeat("[", depth))
-	if want := "1:100000: '[' sin cerrar: falta ']' antes del final del fichero"; err == nil || err.Error() != want {
+	if want := fmt.Sprintf("1:%d: '[' sin cerrar: falta ']' antes del final del fichero", depth); err == nil || err.Error() != want {
 		t.Errorf("error = %v, se esperaba %q", err, want)
 	}
 }
@@ -423,4 +427,22 @@ func FuzzParseJSON(f *testing.F) {
 			t.Fatalf("árbol distinto del de encoding/json para %q:\nobtenido:\n%s\nesperado:\n%s", src, got, want)
 		}
 	})
+}
+
+// TestProfundidadMaximaJSON comprueba el límite de anidamiento en JSON: cuentan
+// los objetos y los arrays abiertos, mezclados.
+func TestProfundidadMaximaJSON(t *testing.T) {
+	ok := strings.Repeat(`[{"k":`, MaxDepth/2) + "1" + strings.Repeat("}]", MaxDepth/2)
+	if _, err := parseJSON(ok); err != nil {
+		t.Errorf("%d niveles: %v", MaxDepth, err)
+	}
+
+	for _, open := range []string{"[", "{"} {
+		deep := strings.Repeat("[", MaxDepth) + open
+		_, err := parseJSON(deep)
+		want := fmt.Sprintf("1:%d: anidamiento demasiado profundo: '%s' abriría el nivel %d y el máximo es %d", MaxDepth+1, open, MaxDepth+1, MaxDepth)
+		if err == nil || err.Error() != want {
+			t.Errorf("error = %v\nse esperaba  %s", err, want)
+		}
+	}
 }

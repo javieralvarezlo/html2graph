@@ -88,6 +88,8 @@ func TestEnunciado(t *testing.T) {
 	})
 }
 
+// TestTokensCorrectos comprueba los tokens y sus posiciones para entradas
+// HTML correctas.
 func TestTokensCorrectos(t *testing.T) {
 	tests := []struct {
 		name string
@@ -281,6 +283,8 @@ func TestFinDeFicheroEnCadaEstado(t *testing.T) {
 	}
 }
 
+// TestErroresLexicos comprueba los tokens anteriores y el mensaje, con
+// posición, de cada error léxico.
 func TestErroresLexicos(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -538,6 +542,8 @@ func TestRepeticionTrasFinal(t *testing.T) {
 	}
 }
 
+// TestDecodeEntity comprueba qué entidades con nombre y numéricas se
+// resuelven y cuáles se dejan literales.
 func TestDecodeEntity(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -554,8 +560,20 @@ func TestDecodeEntity(t *testing.T) {
 		{"#x41", "A", true},
 		{"#X41", "A", true},
 		{"#x1F600", "😀", true},
-		{"AMP", "", false},
-		{"copy", "", false},
+		{"AMP", "&", true},
+		{"Amp", "", false},
+		{"copy", "©", true},
+		{"euro", "€", true},
+		{"aacute", "á", true},
+		{"frac12", "½", true},
+		{"nvlt", "<\u20d2", true},
+		{"fjlig", "fj", true},
+		{"semi", ";", true},
+		{"Tab", "\t", true},
+		{"notin", "∉", true},
+		{"notit", "", false},
+		{"ampx", "", false},
+		{"", "", false},
 		{"#", "", false},
 		{"#x", "", false},
 		{"#0", "", false},

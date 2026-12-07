@@ -31,7 +31,7 @@
     <node id="n25"><data key="label">td</data><data key="kind">element</data></node>
     <node id="n26"><data key="label">Niebla</data><data key="kind">text</data></node>
     <node id="n27"><data key="label">td</data><data key="kind">element</data></node>
-    <node id="n28"><data key="label">12 &amp;euro;</data><data key="kind">text</data></node>
+    <node id="n28"><data key="label">12 €</data><data key="kind">text</data></node>
     <node id="n29"><data key="label">form action=&quot;/pedido&quot; method=&quot;post&quot;</data><data key="kind">element</data></node>
     <node id="n30"><data key="label">label for=&quot;correo&quot;</data><data key="kind">element</data></node>
     <node id="n31"><data key="label">Correo</data><data key="kind">text</data></node>

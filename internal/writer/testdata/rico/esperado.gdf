@@ -27,7 +27,7 @@ n24,'tr',element
 n25,'td',element
 n26,'Niebla',text
 n27,'td',element
-n28,'12 &euro;',text
+n28,'12 €',text
 n29,'form action="/pedido" method="post"',element
 n30,'label for="correo"',element
 n31,'Correo',text

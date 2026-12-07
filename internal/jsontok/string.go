@@ -68,7 +68,7 @@ func (t *Tokenizer) readString() (string, error) {
 
 // readEscape lee el escape que empieza en la '\' actual, que va seguida de
 // algún carácter, y devuelve el carácter que produce. Un par sustituto
-// (😀) se lee entero y produce un solo carácter (U+1F600).
+// (\uD83D\uDE00) se lee entero y produce un solo carácter (U+1F600).
 func (t *Tokenizer) readEscape() (rune, error) {
 	line, col := t.r.Pos()
 	t.r.Next()

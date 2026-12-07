@@ -85,6 +85,8 @@ func checkPreorder(t *testing.T, root *model.Node) {
 // probar las comillas.
 const enunciadoP = `<p>Este texto tiene un <a href="http://www.issi.uned.es" title='di "hola"'> enlace</a> y un texto con <em>énfasis</em></p>`
 
+// TestApply comprueba el árbol transformado con cada acción, cada modo de
+// atributos y los textos activados y desactivados.
 func TestApply(t *testing.T) {
 	tests := []struct {
 		name  string
@@ -239,12 +241,14 @@ func TestApplyVariasRaices(t *testing.T) {
 	}
 
 	_, err := Apply(parse(t, `<body><h1>x</h1><p>y</p></body>`), testRules{actions: actions{"body": rules.Flatten}})
-	want := "el árbol transformado tendría varias raíces: Flatten sobre la raíz <body> deja 2 nodos sin padre"
+	want := "el árbol transformado tendría varias raíces: las reglas aplanan la raíz <body> y quedan 2 nodos sin padre"
 	if err == nil || err.Error() != want {
 		t.Errorf("mensaje de error = %v, se esperaba %q", err, want)
 	}
 }
 
+// TestApplyArbolVacio comprueba que transformar el árbol vacío da el árbol
+// vacío sin error.
 func TestApplyArbolVacio(t *testing.T) {
 	got, err := Apply(nil, rules.Default{})
 	if got != nil || err != nil {

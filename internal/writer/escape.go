@@ -13,8 +13,8 @@ import (
 // comillas, en un atributo XML, en un campo CSV...). Todas tratan los
 // saltos de línea, el retorno de carro y el tabulador: desde HTML llegan en
 // los valores de atributo (escritos tal cual o como &#10;, &#13; y &#9;),
-// porque el parser solo colapsa los espacios de los textos, y llegarán
-// también desde las cadenas JSON.
+// porque el parser solo colapsa los espacios de los textos, y también desde
+// las cadenas y las claves JSON (escritos como \n, \r y \t).
 //
 // El lector de la entrada ya rechaza los caracteres que no cumplen
 // token.IsAllowed. Aun así, los formatos que escriben los caracteres tal

@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -17,6 +18,8 @@ const (
 	anidado   = "../../ejemplos/ok/anidado.json"
 )
 
+// TestRun comprueba el código de salida, la salida estándar y el mensaje de
+// error de Run para cada combinación de opciones y entradas.
 func TestRun(t *testing.T) {
 	dir := t.TempDir()
 	cruzadas := filepath.Join(dir, "cruzadas.html")
@@ -301,6 +304,7 @@ func TestRunAll(t *testing.T) {
 		code   int
 		stderr string   // prefijo del mensaje de error ("" si no hay)
 		files  []string // ficheros que deben quedar en outDir
+		only   []string // si no es nil, todo lo que debe haber en outDir
 		noDir  bool     // si outDir no debe llegar a crearse
 	}{
 		{
@@ -327,8 +331,10 @@ func TestRunAll(t *testing.T) {
 			stderr: "munger: no se puede crear el directorio «" + filepath.Join(fichero, "sub") + "»: ",
 		},
 		{
+			// No queda ninguna de las otras seis salidas ni ningún temporal.
 			name: "una salida no se puede escribir", input: enunciado, outDir: ocupado, code: 1,
-			stderr: "munger: no se puede escribir «" + filepath.Join(ocupado, "enunciado.gml") + "»: ",
+			stderr: "munger: no se puede escribir «" + filepath.Join(ocupado, "enunciado.gml") + "»: es un directorio\n",
+			only:   []string{"enunciado.gml"},
 		},
 	}
 	for _, tt := range tests {
@@ -346,6 +352,16 @@ func TestRunAll(t *testing.T) {
 			}
 			if _, err := os.Stat(tt.outDir); tt.noDir && !os.IsNotExist(err) {
 				t.Errorf("con una entrada errónea no debe crearse %s", tt.outDir)
+			}
+			if tt.only != nil {
+				entries, _ := os.ReadDir(tt.outDir)
+				var names []string
+				for _, e := range entries {
+					names = append(names, e.Name())
+				}
+				if !slices.Equal(names, tt.only) {
+					t.Errorf("en %s queda %v, se esperaba solo %v", tt.outDir, names, tt.only)
+				}
 			}
 			for _, name := range tt.files {
 				got, err := os.ReadFile(filepath.Join(tt.outDir, name))
@@ -409,6 +425,7 @@ func TestSameFile(t *testing.T) {
 	}
 }
 
+// mustAbs devuelve la ruta absoluta de path o detiene el test.
 func mustAbs(t *testing.T, path string) string {
 	t.Helper()
 	abs, err := filepath.Abs(path)
@@ -492,7 +509,7 @@ func TestRunReglas(t *testing.T) {
 	stdout.Reset()
 	stderr.Reset()
 	code := Run("munger", testRules{"html": rules.Flatten}, []string{enunciado}, &stdout, &stderr)
-	want := "munger: " + enunciado + ": el árbol transformado tendría varias raíces: Flatten sobre la raíz <html> deja 2 nodos sin padre\n"
+	want := "munger: " + enunciado + ": el árbol transformado tendría varias raíces: las reglas aplanan la raíz <html> y quedan 2 nodos sin padre\n"
 	if code != ExitInput || stderr.String() != want || stdout.Len() != 0 {
 		t.Errorf("código %d, stdout %q, stderr %q; se esperaba %d y %q", code, stdout.String(), stderr.String(), ExitInput, want)
 	}

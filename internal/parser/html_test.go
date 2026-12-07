@@ -2,6 +2,7 @@ package parser
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -82,6 +83,7 @@ func TestEnunciado(t *testing.T) {
 	}
 }
 
+// TestParseCorrecto comprueba el árbol de documentos HTML correctos.
 func TestParseCorrecto(t *testing.T) {
 	tests := []struct {
 		name string
@@ -175,6 +177,8 @@ func TestParseCorrecto(t *testing.T) {
 	}
 }
 
+// TestParseErrores comprueba el mensaje, con posición, de cada error
+// sintáctico de HTML y que no se devuelve árbol.
 func TestParseErrores(t *testing.T) {
 	tests := []struct {
 		name string
@@ -267,6 +271,21 @@ func TestParseErrores(t *testing.T) {
 			`1:2: texto fuera del elemento raíz`,
 		},
 		{
+			"texto tras la raíz con saltos escritos como entidades",
+			"<p></p>&#10;x",
+			`1:13: texto fuera del elemento raíz`,
+		},
+		{
+			"texto tras la raíz con espacios escritos como entidades",
+			"<p></p>&#32;&#32;&#32;x",
+			`1:23: texto fuera del elemento raíz`,
+		},
+		{
+			"entidad que no es un espacio fuera de la raíz",
+			"<p></p>\n  &#32;&amp;",
+			`2:8: texto fuera del elemento raíz`,
+		},
+		{
 			"error léxico propagado",
 			`<p><a href="x></p>`,
 			`1:12: comilla sin cerrar en el valor del atributo 'href'`,
@@ -302,6 +321,7 @@ type fakeTokenizer struct {
 	err  error
 }
 
+// Next devuelve el siguiente token de la lista o, agotada, el error err.
 func (f *fakeTokenizer) Next() (token.Token, error) {
 	if len(f.toks) == 0 {
 		return token.Token{}, f.err
@@ -364,6 +384,8 @@ func TestIDsPreorden(t *testing.T) {
 	}
 }
 
+// TestCleanText comprueba el colapsado y el recorte de espacios de los
+// textos, que conservan U+00A0.
 func TestCleanText(t *testing.T) {
 	tests := []struct {
 		in, want string
@@ -430,4 +452,21 @@ func FuzzParseHTML(f *testing.F) {
 		}
 		walk(root)
 	})
+}
+
+// TestProfundidadMaxima comprueba el límite de anidamiento: MaxDepth
+// elementos abiertos se admiten y uno más es un error en su posición. Los
+// elementos vacíos y autocerrados no cuentan, porque no se abren.
+func TestProfundidadMaxima(t *testing.T) {
+	ok := strings.Repeat("<b>", MaxDepth) + "<br><i/>" + strings.Repeat("</b>", MaxDepth)
+	if _, err := parse(ok); err != nil {
+		t.Errorf("%d niveles: %v", MaxDepth, err)
+	}
+
+	deep := strings.Repeat("<b>", MaxDepth+1) + strings.Repeat("</b>", MaxDepth+1)
+	_, err := parse(deep)
+	want := fmt.Sprintf("1:%d: anidamiento demasiado profundo: <b> abriría el nivel %d y el máximo es %d", 3*MaxDepth+1, MaxDepth+1, MaxDepth)
+	if err == nil || err.Error() != want {
+		t.Errorf("error = %v\nse esperaba  %s", err, want)
+	}
 }

@@ -24,6 +24,7 @@ import (
 //	go test ./internal/writer -update
 var update = flag.Bool("update", false, "regenera los ficheros testdata/<caso>/esperado.<formato>")
 
+// TestEscape comprueba la función de escapado de cada formato.
 func TestEscape(t *testing.T) {
 	tests := []struct {
 		format string
@@ -102,6 +103,8 @@ func TestEscape(t *testing.T) {
 	}
 }
 
+// TestLookup comprueba la búsqueda de un formato y el error de uno
+// inexistente.
 func TestLookup(t *testing.T) {
 	w, err := Lookup("dot")
 	if err != nil {
@@ -118,6 +121,7 @@ func TestLookup(t *testing.T) {
 	}
 }
 
+// TestFormats comprueba que Formats devuelve todos los formatos, ordenados.
 func TestFormats(t *testing.T) {
 	got := Formats()
 	if !slices.IsSorted(got) {

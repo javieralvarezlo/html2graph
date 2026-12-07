@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <key id="label" for="node" attr.name="label" attr.type="string"/>
+  <key id="kind" for="node" attr.name="kind" attr.type="string"/>
+  <graph id="html2graph" edgedefault="directed">
+    <node id="n0"><data key="label">html</data><data key="kind">element</data></node>
+    <node id="n1"><data key="label">head</data><data key="kind">element</data></node>
+    <node id="n2"><data key="label">body</data><data key="kind">element</data></node>
+    <node id="n3"><data key="label">h1</data><data key="kind">element</data></node>
+    <node id="n4"><data key="label">Ejemplo2</data><data key="kind">text</data></node>
+    <node id="n5"><data key="label">p</data><data key="kind">element</data></node>
+    <node id="n6"><data key="label">Este texto tiene un</data><data key="kind">text</data></node>
+    <node id="n7"><data key="label">enlace</data><data key="kind">text</data></node>
+    <node id="n8"><data key="label">y un texto con</data><data key="kind">text</data></node>
+    <node id="n9"><data key="label">énfasis</data><data key="kind">text</data></node>
+    <node id="n10"><data key="label">p</data><data key="kind">element</data></node>
+    <node id="n11"><data key="label">Este texto NO tiene otro enlace y un texto con</data><data key="kind">text</data></node>
+    <node id="n12"><data key="label">negrita</data><data key="kind">text</data></node>
+    <edge source="n0" target="n1"/>
+    <edge source="n0" target="n2"/>
+    <edge source="n2" target="n3"/>
+    <edge source="n3" target="n4"/>
+    <edge source="n2" target="n5"/>
+    <edge source="n5" target="n6"/>
+    <edge source="n5" target="n7"/>
+    <edge source="n5" target="n8"/>
+    <edge source="n5" target="n9"/>
+    <edge source="n2" target="n10"/>
+    <edge source="n10" target="n11"/>
+    <edge source="n10" target="n12"/>
+  </graph>
+</graphml>

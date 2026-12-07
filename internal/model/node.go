@@ -150,8 +150,9 @@ func (a Attr) String() string {
 // Node es un nodo del árbol.
 //
 // Campos:
-//   - ID: identificador numérico. Lo asignan el parser, la transformación y
-//     el aplanado. Dentro de un mismo árbol es único.
+//   - ID: identificador numérico, único dentro de un mismo árbol. Lo
+//     asignan el parser y la transformación, consecutivos desde 0 en
+//     preorden; el aplanado no lo usa y numera el grafo de nuevo.
 //   - Kind: qué representa el tipo de nodo.
 //   - Label: texto principal del nodo (etiqueta, texto, clave o literal).
 //   - Attrs: atributos HTML del elemento, en el orden de la entrada. Solo

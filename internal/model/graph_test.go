@@ -5,6 +5,8 @@ import (
 	"testing"
 )
 
+// TestFlatten comprueba el aplanado: nodos en preorden con IDs renumerados
+// desde 0, etiquetas de presentación y una arista por relación padre-hijo.
 func TestFlatten(t *testing.T) {
 	// Árbol del enunciado reducido, con IDs del árbol desordenados a
 	// propósito: Flatten debe numerar de nuevo.
@@ -66,6 +68,8 @@ func TestFlatten(t *testing.T) {
 	}
 }
 
+// TestAdjacency comprueba la lista de adyacencia: hijos en orden y hojas sin
+// vecinos.
 func TestAdjacency(t *testing.T) {
 	tests := []struct {
 		name string
@@ -101,6 +105,8 @@ func TestFlattenAttrsCopiados(t *testing.T) {
 	}
 }
 
+// TestDisplayLabel comprueba la etiqueta de presentación de cada clase de
+// nodo, incluida la elección de comillas de los atributos.
 func TestDisplayLabel(t *testing.T) {
 	attrs := func(n *Node, a ...Attr) *Node {
 		n.Attrs = a

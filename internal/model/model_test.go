@@ -2,6 +2,8 @@ package model
 
 import "testing"
 
+// TestNodeKindString comprueba el nombre de cada clase de nodo y el de una
+// clase no definida.
 func TestNodeKindString(t *testing.T) {
 	tests := []struct {
 		k    NodeKind
@@ -35,6 +37,8 @@ func TestNodeKindNamesCompleto(t *testing.T) {
 	}
 }
 
+// TestNewNode comprueba que un nodo nuevo tiene su clase y su etiqueta, ID 0
+// y ningún hijo ni atributo.
 func TestNewNode(t *testing.T) {
 	n := NewNode(Element, "html")
 	if n.Kind != Element || n.Label != "html" || n.ID != 0 {
@@ -70,6 +74,8 @@ func TestAppendChild(t *testing.T) {
 	}
 }
 
+// TestAttrString comprueba cómo se escribe un atributo y qué comillas elige
+// según el contenido del valor.
 func TestAttrString(t *testing.T) {
 	tests := []struct {
 		a    Attr

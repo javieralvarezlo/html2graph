@@ -1,0 +1,18 @@
+graph [
+  directed 1
+  node [ id 0 label "html" kind "element" ]
+  node [ id 1 label "head" kind "element" ]
+  node [ id 2 label "title" kind "element" ]
+  node [ id 3 label "body" kind "element" ]
+  node [ id 4 label "a" kind "element" ]
+  node [ id 5 label "href=&quot;http://www.issi.uned.es&quot;" kind "attribute" ]
+  node [ id 6 label "em" kind "element" ]
+  node [ id 7 label "b" kind "element" ]
+  edge [ source 0 target 1 ]
+  edge [ source 1 target 2 ]
+  edge [ source 0 target 3 ]
+  edge [ source 3 target 4 ]
+  edge [ source 4 target 5 ]
+  edge [ source 3 target 6 ]
+  edge [ source 3 target 7 ]
+]

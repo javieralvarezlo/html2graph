@@ -55,7 +55,7 @@ func Apply(root *model.Node, r rules.Rules) (*model.Node, error) {
 		return nodes[0], nil
 	}
 
-	return nil, fmt.Errorf("%w: Flatten sobre la raíz <%s> deja %d nodos sin padre", ErrMultipleRoots, root.Label, len(nodes))
+	return nil, fmt.Errorf("%w: las reglas aplanan la raíz <%s> y quedan %d nodos sin padre", ErrMultipleRoots, root.Label, len(nodes))
 }
 
 // transform devuelve los nodos que ocupan el lugar de n en el árbol nuevo:

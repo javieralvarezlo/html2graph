@@ -13,6 +13,8 @@ func node(kind NodeKind, label string, children ...*Node) *Node {
 	return n
 }
 
+// TestDump comprueba la impresión con sangría del árbol, con los escapes de
+// textos y atributos.
 func TestDump(t *testing.T) {
 	a := node(Element, "a", node(Text, "enlace"))
 	a.Attrs = []Attr{{"href", "http://www.issi.uned.es"}, {"title", "di \"hola\"\ny \\ adiós"}}

@@ -43,10 +43,13 @@ const (
 	stDoctype                    // Doctype
 )
 
-// stateFunc procesa el carácter actual c en un estado. ok es false si se ha
-// llegado al final de la entrada. Devuelve done true cuando el token
-// está terminado (tok) o cuando hay un error (err); si no, la máquina sigue
-// con el carácter siguiente en el estado que haya fijado la función.
+// stateFunc procesa el carácter actual c en un estado. c llega sin consumir
+// y ok es false si se ha llegado al final de la entrada; la función decide si
+// lo consume, de modo que un carácter puede pasar por varios estados (el '>'
+// que termina un valor sin comillas lo cierra ValorSinComillas y lo consume
+// AntesAtributo). Devuelve done true cuando el token está terminado (tok) o
+// cuando hay un error (err); si no, la máquina vuelve a llamar con el
+// carácter actual en el estado que haya fijado la función.
 type stateFunc func(t *Tokenizer, c rune, ok bool) (tok token.Token, done bool, err error)
 
 // states asocia cada estado con la función que lo implementa.
@@ -136,14 +139,17 @@ func (t *Tokenizer) scan() (token.Token, error) {
 // Resultados de una función de estado: seguir leyendo, emitir el token o
 // terminar con un error.
 
+// next sigue leyendo: el token aún no está terminado.
 func next() (token.Token, bool, error) {
 	return token.Token{}, false, nil
 }
 
+// emit termina la llamada a Next devolviendo el token tok.
 func emit(tok token.Token) (token.Token, bool, error) {
 	return tok, true, nil
 }
 
+// fail termina la llamada a Next con el error err y el token vacío.
 func fail(err error) (token.Token, bool, error) {
 	return token.Token{}, true, err
 }

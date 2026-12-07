@@ -1,0 +1,30 @@
+{
+  "mode": "NORMAL",
+  "vertices": [
+    {"_id": "n0", "_type": "vertex", "label": "html", "kind": "element"},
+    {"_id": "n1", "_type": "vertex", "label": "lang=\"es\"", "kind": "attribute"},
+    {"_id": "n2", "_type": "vertex", "label": "head", "kind": "element"},
+    {"_id": "n3", "_type": "vertex", "label": "meta", "kind": "element"},
+    {"_id": "n4", "_type": "vertex", "label": "charset=\"utf-8\"", "kind": "attribute"},
+    {"_id": "n5", "_type": "vertex", "label": "title", "kind": "element"},
+    {"_id": "n6", "_type": "vertex", "label": "body", "kind": "element"},
+    {"_id": "n7", "_type": "vertex", "label": "img", "kind": "element"},
+    {"_id": "n8", "_type": "vertex", "label": "src=\"portada.png\"", "kind": "attribute"},
+    {"_id": "n9", "_type": "vertex", "label": "alt=\"Portada del mes\"", "kind": "attribute"},
+    {"_id": "n10", "_type": "vertex", "label": "width=\"120\"", "kind": "attribute"},
+    {"_id": "n11", "_type": "vertex", "label": "br", "kind": "element"}
+  ],
+  "edges": [
+    {"_id": "e0", "_type": "edge", "_outV": "n0", "_inV": "n1", "_label": "child"},
+    {"_id": "e1", "_type": "edge", "_outV": "n0", "_inV": "n2", "_label": "child"},
+    {"_id": "e2", "_type": "edge", "_outV": "n2", "_inV": "n3", "_label": "child"},
+    {"_id": "e3", "_type": "edge", "_outV": "n3", "_inV": "n4", "_label": "child"},
+    {"_id": "e4", "_type": "edge", "_outV": "n2", "_inV": "n5", "_label": "child"},
+    {"_id": "e5", "_type": "edge", "_outV": "n0", "_inV": "n6", "_label": "child"},
+    {"_id": "e6", "_type": "edge", "_outV": "n6", "_inV": "n7", "_label": "child"},
+    {"_id": "e7", "_type": "edge", "_outV": "n7", "_inV": "n8", "_label": "child"},
+    {"_id": "e8", "_type": "edge", "_outV": "n7", "_inV": "n9", "_label": "child"},
+    {"_id": "e9", "_type": "edge", "_outV": "n7", "_inV": "n10", "_label": "child"},
+    {"_id": "e10", "_type": "edge", "_outV": "n6", "_inV": "n11", "_label": "child"}
+  ]
+}

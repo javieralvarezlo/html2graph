@@ -1,0 +1,18 @@
+digraph html2graph {
+	node [shape=box];
+	n0 [label="html"];
+	n1 [label="head"];
+	n2 [label="title"];
+	n3 [label="body"];
+	n4 [label="a"];
+	n5 [label="href=\"http://www.issi.uned.es\""];
+	n6 [label="em"];
+	n7 [label="b"];
+	n0 -> n1;
+	n1 -> n2;
+	n0 -> n3;
+	n3 -> n4;
+	n4 -> n5;
+	n3 -> n6;
+	n3 -> n7;
+}

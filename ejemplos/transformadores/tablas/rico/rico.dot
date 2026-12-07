@@ -18,7 +18,7 @@ digraph html2graph {
 	n15 [label="td"];
 	n16 [label="Niebla"];
 	n17 [label="td"];
-	n18 [label="12 &amp;euro;"];
+	n18 [label="12 €"];
 	n19 [label="Correo"];
 	n20 [label="Enviar"];
 	n0 -> n1;

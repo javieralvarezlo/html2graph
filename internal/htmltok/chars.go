@@ -1,6 +1,7 @@
 package htmltok
 
 import (
+	"html"
 	"strings"
 	"unicode"
 
@@ -13,14 +14,24 @@ func isNameChar(c rune) bool {
 	return unicode.IsLetter(c) || unicode.IsDigit(c) || strings.ContainsRune("-_:.", c)
 }
 
-// entities son las entidades con nombre que se reconocen.
-var entities = map[string]string{
-	"amp":  "&",
-	"lt":   "<",
-	"gt":   ">",
-	"quot": "\"",
-	"apos": "'",
-	"nbsp": "\u00a0",
+// namedEntity devuelve el carácter (o los dos caracteres) de la entidad con
+// nombre name, sin '&' ni ';': cualquiera de las 2125 de HTML5 que terminan
+// en ';' (amp, lt, euro, aacute…). La tabla es la del paquete html de la
+// biblioteca estándar, la misma de los navegadores; html.UnescapeString se
+// usa solo para buscar en ella, con la entidad completa y su ';'.
+//
+// UnescapeString admite además, por compatibilidad, las entidades antiguas
+// sin ';' como prefijo de un nombre más largo («&notit;» da «¬it;»); aquí
+// eso no es una entidad, y se reconoce porque el resultado conserva el ';'
+// final (la única entidad que se decodifica como ';' es «semi»).
+func namedEntity(name string) (string, bool) {
+	ref := "&" + name + ";"
+	decoded := html.UnescapeString(ref)
+	if decoded == ref || name != "semi" && strings.HasSuffix(decoded, ";") {
+		return "", false
+	}
+
+	return decoded, true
 }
 
 // readEntity lee la entidad que empieza en el '&' actual y devuelve su
@@ -57,13 +68,8 @@ func readEntity(r *token.Reader) string {
 // una con nombre ("amp") o una numérica, decimal ("#233") o hexadecimal
 // ("#xE9"). ok es falso si no es una entidad válida.
 func decodeEntity(name string) (decoded string, ok bool) {
-	decoded, ok = entities[name]
-	if ok {
-		return decoded, true
-	}
-
 	if !strings.HasPrefix(name, "#") {
-		return "", false
+		return namedEntity(name)
 	}
 
 	digits, base := name[1:], 10

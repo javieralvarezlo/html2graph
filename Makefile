@@ -1,7 +1,7 @@
 # Makefile de html2graph.
 #
 # Objetivos:
-#   make build     compila todos los paquetes y genera bin/munger
+#   make build     compila todos los paquetes y genera bin/munger y bin/gen
 #   make test      comprueba el formato (sin tocar nada), go vet y los tests
 #   make fmtcheck  falla si algún fichero no está formateado con gofmt
 #   make vet       solo go vet
@@ -20,7 +20,10 @@
 #   make validar   valida las salidas esperadas con herramientas externas
 #                  (Python con networkx, Graphviz, lxml o xmllint; véase tools/README.md)
 #   make matriz    prueba todas las combinaciones de la CLI (necesita bash)
-#   make dist      binarios para Windows, Linux y macOS en dist/
+#   make imagenes  dibuja con Graphviz (dot) las salidas DOT de los ejemplos
+#                  en ejemplos/imagenes/
+#   make dist      binarios de munger, gen y los transformadores generados para
+#                  Windows, Linux y macOS en dist/<sistema>-<arquitectura>/
 #
 # Las recetas usan solo órdenes de Go y funciones de make, para que funcionen
 # igual con GNU make en Linux, macOS y Windows.
@@ -38,15 +41,16 @@ PYTHON ?= python3
 endif
 
 .PHONY: all build test vet fmt fmtcheck ejemplos validar matriz dist
-.PHONY: generate generar-principal transformador transformadores
+.PHONY: generate generar-principal transformador transformadores imagenes
 
 all: test build
 
-# El binario se llama bin/munger en Linux y macOS y bin/munger.exe en
-# Windows: GOEXE es la extensión de los ejecutables del sistema.
+# Los binarios se llaman bin/munger y bin/gen en Linux y macOS, y con .exe
+# en Windows: GOEXE es la extensión de los ejecutables del sistema.
 build:
 	$(GO) build ./...
 	$(GO) build -o bin/munger$(shell $(GO) env GOEXE) ./cmd/munger
+	$(GO) build -o bin/gen$(shell $(GO) env GOEXE) ./cmd/gen
 
 test: fmtcheck vet
 	$(GO) test ./...
@@ -70,9 +74,9 @@ fmtcheck:
 # siete formatos de cada entrada de ejemplos/ok en ejemplos/ok/salidas/<nombre>/
 # y comprueba que cada entrada de ejemplos/error produce el mensaje de su .txt.
 # make test hace las mismas comprobaciones sin regenerar nada.
-# Además, la prueba de extremo a extremo del generador (cmd/gen) escribe la
-# salida DOT de cada transformador generado sobre ejemplos/ok/rico.html en
-# ejemplos/transformadores/<nombre>/rico.dot.
+# Además, la prueba de extremo a extremo del generador (cmd/gen) escribe las
+# salidas, en los siete formatos, de cada transformador generado sobre los HTML
+# de ejemplos/ok en ejemplos/transformadores/<nombre>/<entrada>/.
 ejemplos:
 	$(GO) test ./cmd/munger -run TestEjemplos -update
 	$(GO) test ./cmd/gen -run TestExtremoAExtremo -update
@@ -110,6 +114,30 @@ transformador:
 	$(if $(CONFIG),,$(error Indique la configuración: make transformador CONFIG=config/tablas.json))
 	$(GO) run ./cmd/gen -config $(CONFIG) -build
 
+# make imagenes dibuja en PNG, con la orden dot de Graphviz, la salida DOT de
+# cada ejemplo: ejemplos/imagenes/munger-<entrada>.png para las de
+# ejemplos/ok/salidas/<entrada>/ y ejemplos/imagenes/<transformador>-<entrada>.png
+# para las de ejemplos/transformadores/<transformador>/<entrada>/. Cada imagen
+# depende de su .dot, así que solo se vuelven a dibujar las que han cambiado
+# (después de make ejemplos, por ejemplo). Graphviz no es necesario para nada
+# más: las imágenes están ya en el repositorio.
+DOT ?= dot
+DOT_MUNGER = $(wildcard ejemplos/ok/salidas/*/*.dot)
+DOT_GENERADOS = $(wildcard ejemplos/transformadores/*/*/*.dot)
+
+# imagen da el nombre de la imagen de un .dot: el transformador es munger o
+# el tercer componente de la ruta, y la entrada, el nombre del fichero.
+imagen = ejemplos/imagenes/$(if $(findstring ejemplos/ok/,$(1)),munger,$(word 3,$(subst /, ,$(1))))-$(notdir $(basename $(1))).png
+IMAGENES = $(foreach f,$(DOT_MUNGER) $(DOT_GENERADOS),$(call imagen,$(f)))
+
+imagenes: $(IMAGENES)
+
+define regla_imagen
+$(call imagen,$(1)): $(1)
+	$$(DOT) -Tpng $(1) -o $$@
+endef
+$(foreach f,$(DOT_MUNGER) $(DOT_GENERADOS),$(eval $(call regla_imagen,$(f))))
+
 # validar y matriz usan herramientas externas que no son necesarias para
 # compilar ni usar munger; son comprobaciones adicionales (tools/README.md).
 validar:
@@ -122,26 +150,36 @@ matriz:
 	"$(BASH)" tools/matriz.sh $(PYTHON)
 
 # Plataformas de make dist, como sistema/arquitectura (valores de GOOS/GOARCH).
+# Se puede limitar a una: make dist PLATAFORMAS=windows/amd64
 PLATAFORMAS = windows/amd64 windows/arm64 linux/amd64 linux/arm64 darwin/amd64 darwin/arm64
 
-# Binario de una plataforma: dist/munger-<sistema>-<arquitectura>, con .exe en Windows.
-binario = dist/munger-$(subst /,-,$(1))$(if $(findstring windows,$(1)),.exe)
-BINARIOS = $(foreach p,$(PLATAFORMAS),$(call binario,$(p)))
+# Programas de make dist: munger, gen y un munger-<nombre> por cada
+# transformador generado que haya en transformadores/.
+GENERADOS = $(notdir $(patsubst %/,%,$(wildcard transformadores/*/)))
+PROGRAMAS = munger gen $(addprefix munger-,$(GENERADOS))
+
+# paquete da el paquete de Go de un programa.
+paquete = $(if $(filter munger,$(1)),./cmd/munger,$(if $(filter gen,$(1)),./cmd/gen,./transformadores/$(patsubst munger-%,%,$(1))))
+
+# binario da el fichero de un programa ($2) para una plataforma ($1):
+# dist/<sistema>-<arquitectura>/<programa>, con .exe en Windows.
+binario = dist/$(subst /,-,$(1))/$(2)$(if $(findstring windows,$(1)),.exe)
+BINARIOS = $(foreach p,$(PLATAFORMAS),$(foreach g,$(PROGRAMAS),$(call binario,$(p),$(g))))
 
 .PHONY: $(BINARIOS)
 
 dist: $(BINARIOS)
 
-# Una regla por plataforma. GOOS, GOARCH y CGO_ENABLED se exportan como
-# variables de entorno de la receta, así que no hace falta la sintaxis de
+# Una regla por plataforma y programa. GOOS, GOARCH y CGO_ENABLED se exportan
+# como variables de entorno de la receta, así que no hace falta la sintaxis de
 # ningún intérprete (sh o cmd) para fijarlas. -trimpath quita las rutas de esta
 # máquina del binario y -s -w, la tabla de símbolos y la información de
 # depuración.
 define regla_dist
-$(call binario,$(1)): export GOOS = $(word 1,$(subst /, ,$(1)))
-$(call binario,$(1)): export GOARCH = $(word 2,$(subst /, ,$(1)))
-$(call binario,$(1)): export CGO_ENABLED = 0
-$(call binario,$(1)):
-	$$(GO) build -trimpath -ldflags="-s -w" -o $$@ ./cmd/munger
+$(call binario,$(1),$(2)): export GOOS = $(word 1,$(subst /, ,$(1)))
+$(call binario,$(1),$(2)): export GOARCH = $(word 2,$(subst /, ,$(1)))
+$(call binario,$(1),$(2)): export CGO_ENABLED = 0
+$(call binario,$(1),$(2)):
+	$$(GO) build -trimpath -ldflags="-s -w" -o $$@ $(call paquete,$(2))
 endef
-$(foreach p,$(PLATAFORMAS),$(eval $(call regla_dist,$(p))))
+$(foreach p,$(PLATAFORMAS),$(foreach g,$(PROGRAMAS),$(eval $(call regla_dist,$(p),$(g)))))

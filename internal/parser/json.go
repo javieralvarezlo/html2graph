@@ -95,6 +95,13 @@ type jsonParser struct {
 // y una clave repetida en el mismo objeto es un error. Los IDs de los nodos
 // son consecutivos desde 0 en orden de creación, que coincide con el
 // preorden del árbol.
+//
+// El análisis no es recursivo, para que la profundidad del documento no
+// dependa de la pila de llamadas: una pila explícita guarda los objetos y
+// arrays abiertos, y la variable want (qué se espera a continuación) decide
+// qué función trata cada token. Cada token se trata una sola vez, nada más
+// leerlo, y crea como mucho un nodo, que se cuelga en ese momento de su
+// padre.
 func ParseJSON(t token.Tokenizer) (*model.Node, error) {
 	p := &jsonParser{}
 	for {
@@ -146,6 +153,10 @@ func (p *jsonParser) top() *openContainer {
 // apila; un valor simple es una hoja. En los dos casos el nodo se cuelga de
 // donde corresponde (véase attach).
 func (p *jsonParser) value(tok token.Token) error {
+	if (tok.Kind == token.LBrace || tok.Kind == token.LBracket) && len(p.stack) == MaxDepth {
+		return errDepth(tok, tokenNames[tok.Kind])
+	}
+
 	switch tok.Kind {
 	case token.LBrace:
 		n := p.attach(p.newNode(model.JSONObject, "{}"))
@@ -272,11 +283,14 @@ func (p *jsonParser) commaOrEnd(tok token.Token) error {
 	case token.RBrace, token.RBracket:
 		return p.close(tok)
 
-	// Si llega otro valor, lo más probable es que falte la coma.
+	// Unos dos puntos tras un valor no sugieren ninguna causa concreta:
+	// solo se dice qué se esperaba.
 	case token.Colon:
 		return p.errorf(tok, "se esperaba ',' o %s", closer)
 	}
 
+	// Si llega otro valor (o una clave, que es una cadena), lo más probable
+	// es que falte la coma.
 	return p.errorf(tok, "falta una coma: se esperaba ',' o %s", closer)
 }
 
